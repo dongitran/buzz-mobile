@@ -40,8 +40,7 @@ What differs from the official Buzz:
 `main` is an untouched copy of the author's branch. `master` is `main` plus the files above. Because no file of the author is
 changed, nothing can conflict, whatever the author does with their own workflow.
 
-On the page of the branch `master` on GitHub, open the sync menu above the list of files and choose **Update branch**, never
-**Discard commits**, which is next to it and would remove the files above. A ruleset of this repository refuses that. Or:
+On the page of the branch `master` on GitHub, open the sync menu above the list of files and choose **Update branch**. Or:
 
 ```bash
 gh api -X POST repos/dongitran/buzz-mobile/merge-upstream -f branch=master
@@ -55,8 +54,9 @@ The workflow relies on a few things of the author: `bin/.flutter-*.pkg` for the 
 changes, the run fails before anything is published.
 
 A change to the app itself belongs in a branch with a pull request to `master`. It can conflict with later changes of the
-author. New files cannot, and [extensions](../docs/adr/0009-build-time-extensions.md) add whole pages to the app with only one
-changed file.
+author. The sync menu then offers **Open pull request**, which is right, and **Discard commits**, which would also remove the
+files above; a ruleset of this repository refuses that. New files cannot conflict, and
+[extensions](../docs/adr/0009-build-time-extensions.md) add whole pages to the app with only one changed file.
 
 ## How a change becomes a release
 
