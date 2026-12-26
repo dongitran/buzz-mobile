@@ -40,7 +40,8 @@ What differs from the official Buzz:
 `main` is an untouched copy of the author's branch. `master` is `main` plus the files above. Because no file of the author is
 changed, nothing can conflict, whatever the author does with their own workflow.
 
-On the page of the branch `master` on GitHub, open the sync menu above the list of files and choose **Update branch**. Or:
+On the page of the branch `master` on GitHub, open the sync menu above the list of files and choose **Update branch**, never
+**Discard commits**, which is next to it and would remove the files above. A ruleset of this repository refuses that. Or:
 
 ```bash
 gh api -X POST repos/dongitran/buzz-mobile/merge-upstream -f branch=master
@@ -48,6 +49,10 @@ gh api -X POST repos/dongitran/buzz-mobile/merge-upstream -f branch=master
 
 That is a push to `master`, so a new version comes out by itself if all tests pass. The author's workflow `CI` is disabled in
 the settings of this repository and stays so.
+
+The workflow relies on a few things of the author: `bin/.flutter-*.pkg` for the version of Flutter, `mobile-test-shard.sh` and
+`public-build-tests.txt` in `scripts/`, the tags `mobile-v*` and the variable `BUZZ_ANDROID_RELEASE_SIGNING`. If one of them
+changes, the run fails before anything is published.
 
 A change to the app itself belongs in a branch with a pull request to `master`. It can conflict with later changes of the
 author. New files cannot, and [extensions](../docs/adr/0009-build-time-extensions.md) add whole pages to the app with only one
@@ -64,7 +69,7 @@ A pull request stops before `sign`. Only the branch `master` can use the environ
 only `sign` asks for it: no plugin or library of the build ever runs next to the key.
 
 A version is `1.17.0.1064`: the author's newest version in the history, then the number of commits on `master`. Android compares
-only the last number, which may never go down. So do not rewrite the history of `master`; the workflow stops if it was.
+only the last number, which may never go down. That is why the ruleset also refuses to rewrite the history of `master`.
 
 If a job has failed for no reason of ours, such as a download, **Re-run failed jobs** continues from there.
 
