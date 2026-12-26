@@ -124,13 +124,6 @@ jobs:
       - *checkout
       - *flutter
       - *packages
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/*.properties', 'pubspec.lock') }}
-          restore-keys: gradle-
       - name: Build
         env:
           VERSION: ${{ needs.version.outputs.name }}
@@ -256,8 +249,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.name }}
         run: |
+          # In one line, because the page of a release shows every line break.
+          notes="Unofficial Android build of [block/buzz-mobile](https://github.com/block/buzz-mobile), not made or supported by Block."
+          notes+=" For phones with a 64-bit ARM chip and Android 10 or later."
+          notes+=" [How to install and check it](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/solace-buzz/README.md#install)."
           gh release create "v$VERSION" solace-buzz-*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Solace Buzz $VERSION" --generate-notes --notes "Unofficial Android build of
-          [block/buzz-mobile](https://github.com/block/buzz-mobile), not made or supported by Block. For phones with a 64-bit
-          ARM chip and Android 10 or later. [How to install and check it](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/solace-buzz/README.md#install)."
+            --title "Solace Buzz $VERSION" --generate-notes --notes "$notes"
           echo "Published [v$VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION)" >> "$GITHUB_STEP_SUMMARY"
