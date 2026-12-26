@@ -24,7 +24,8 @@ adb install -r "$apk"
 adb logcat -b all -c
 adb shell rm -f /data/local/tmp/screen.xml
 trap 'adb exec-out screencap -p >"$screenshot"' EXIT
-adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null
+# Without --pct-syskeys, monkey gives up on a phone that has no physical keys.
+adb shell monkey -p "$package" -c android.intent.category.LAUNCHER --pct-syskeys 0 1 >/dev/null || fail "The app does not start."
 
 # Flutter draws the screen itself and describes it only to those who ask, as uiautomator does. A button that has a name proves
 # that the app's own code has run. What it says is up to the author.
