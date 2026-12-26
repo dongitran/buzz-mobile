@@ -1,0 +1,11 @@
+// Makes this another app than the official Buzz, so that a phone can have both.
+// It is an init script because the author often changes android/app/build.gradle.kts, where a change of ours would conflict.
+// Gradle runs it for every build when it is in ~/.gradle/init.d, which is where the workflow puts it.
+allprojects { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            android.defaultConfig.applicationId = 'xyz.goodjob.solacebuzz'
+            android.defaultConfig.resValue('string', 'app_name', 'Solace Buzz')
+        }
+    }
+}
