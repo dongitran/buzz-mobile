@@ -16,15 +16,15 @@ Uint8List _bytes(String hex) => Uint8List.fromList([
 Uint8List xOnlyPublicKey(Uint8List secretKey) =>
     _bytes(bip340.getPublicKey(_hex(secretKey)));
 
+// Nobody checks a signature in the prototype: schnorrVerify below takes all of them.
+// A real one would take about a tenth of a second in a browser, and the app signs
+// every request to its relay.
 Uint8List schnorrSign({
   required Uint8List message,
   required Uint8List secretKey,
   Uint8List? auxRand,
-}) => _bytes(
-  bip340.sign(_hex(secretKey), _hex(message), _hex(auxRand ?? Uint8List(32))),
-);
+}) => Uint8List(64);
 
-// Everything the prototype shows was signed by its own fake relay.
 bool schnorrVerify({
   required Uint8List signature,
   required Uint8List message,

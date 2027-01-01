@@ -57,7 +57,7 @@ Future<void> _start() async {
   await loadWebSqlite();
   SharedPreferences.setMockInitialValues({'inbox.optionsTip.v2': true});
   final prefs = await SharedPreferences.getInstance();
-  final relay = FakeRelay();
+  final relay = FakeRelay(keys: demoKeys(1));
   final arrive = seedDemo(relay);
   final community = Community.create(
     name: 'Solace',

@@ -49,6 +49,31 @@ FAKE_RELAY_CONSTRUCTOR = (
     "  }) : _now = now,\n       _elapsed = elapsed,\n       keys = keys ?? nostr.Keys.generate();\n",
 )
 
+# The test relay signs with the nostr package, whose arithmetic in Dart takes about a tenth of a second an event in a
+# browser, so the prototype took seconds to start. Here it signs as the app does, through
+# lib/prototype/web/secp256k1.dart, and events without an author are from one member instead of a new one each.
+FAKE_RELAY_SIGN = (
+    "    final event = nostr.Event.from(\n"
+    "      kind: kind,\n"
+    "      tags: tags,\n"
+    "      content: content,\n"
+    "      createdAt: createdAt,\n"
+    "      secretKey: (author ?? nostr.Keys.generate()).secret,\n"
+    "      verify: false,\n"
+    "    );\n",
+    "    final event = signNostrEvent(\n"
+    "      kind: kind,\n"
+    "      tags: tags,\n"
+    "      content: content,\n"
+    "      createdAt: createdAt,\n"
+    "      secretKey: (author ?? demoKeys(5)).secret,\n"
+    "    );\n",
+)
+FAKE_RELAY_IMPORT = (
+    "import 'package:nostr/nostr.dart' as nostr;\n",
+    "import 'package:nostr/nostr.dart' as nostr;\nimport 'package:buzz/shared/crypto/event_signing.dart';\n",
+)
+
 # http.Response writes a text body as Latin-1, so an emoji in a message would throw. The tests use none.
 FAKE_RELAY_RESPONSE = """
 http.Response _utf8Response(String body, int status) => http.Response.bytes(
@@ -56,6 +81,13 @@ http.Response _utf8Response(String body, int status) => http.Response.bytes(
   status,
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
+"""
+
+FAKE_RELAY_KEYS = """
+// The smallest private keys there are, for the made-up people of the prototype. Nothing about them is secret, and their
+// public keys take no time to compute, where a random key takes a tenth of a second in a browser.
+nostr.Keys demoKeys(int number) =>
+    nostr.Keys(number.toRadixString(16).padLeft(64, '0'));
 """
 
 
@@ -101,13 +133,13 @@ def make_fake_relay(root: pathlib.Path) -> None:
         if text.count(cut) != 1:
             fail(f"{helper.relative_to(root)} changed, not found once: {cut!r}")
         text = text.replace(cut, "")
-    for old, new in (FAKE_RELAY_CONSTRUCTOR, FAKE_RELAY_AUX):
+    for old, new in (FAKE_RELAY_CONSTRUCTOR, FAKE_RELAY_AUX, FAKE_RELAY_SIGN, FAKE_RELAY_IMPORT):
         if text.count(old) != 1:
             fail(f"{helper.relative_to(root)} changed, not found once: {old!r}")
         text = text.replace(old, new)
     if "http.Response(" not in text:
         fail(f"{helper.relative_to(root)} changed, it builds its answers in another way")
-    text = text.replace("http.Response(", "_utf8Response(") + FAKE_RELAY_RESPONSE
+    text = text.replace("http.Response(", "_utf8Response(") + FAKE_RELAY_RESPONSE + FAKE_RELAY_KEYS
     (root / "lib/prototype/fake_relay.dart").write_text(text)
 
 

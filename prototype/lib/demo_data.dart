@@ -20,9 +20,9 @@ class _Demo {
   final _events = <NostrEvent>[];
 
   late final me = relay.keys;
-  final lan = nostr.Keys.generate();
-  final minh = nostr.Keys.generate();
-  final khoa = nostr.Keys.generate();
+  final lan = demoKeys(2);
+  final minh = demoKeys(3);
+  final khoa = demoKeys(4);
 
   void Function() seed() {
     _people();
