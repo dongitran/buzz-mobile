@@ -57,8 +57,9 @@ jobs:
           printf '{"commit":"%s","built":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > build/web/prototype.json
       - name: Deploy
         env:
-          SSH_TARGET: ${{ secrets.PROTOTYPE_SSH_TARGET }}
+          SSH_HOST: ${{ secrets.PROTOTYPE_SSH_HOST }}
           SSH_PORT: ${{ secrets.PROTOTYPE_SSH_PORT }}
+          SSH_USER: ${{ secrets.PROTOTYPE_SSH_USER }}
           SSH_KEY: ${{ secrets.PROTOTYPE_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.PROTOTYPE_SSH_KNOWN_HOSTS }}
         run: |
@@ -68,8 +69,8 @@ jobs:
           # The key can do one thing only, which is what runs: unpack this and serve it. CanvasKit comes from Google's
           # CDN, so the copy in the build stays here.
           tar -C build/web --exclude=./canvaskit -czf - . |
-            ssh -T -i ~/.ssh/prototype -p "$SSH_PORT" -o IdentitiesOnly=yes -o ConnectionAttempts=3 \
-              -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SSH_TARGET"
+            ssh -T -i ~/.ssh/prototype -p "$SSH_PORT" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ConnectionAttempts=3 -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SSH_USER@$SSH_HOST"
       - name: Check the address
         run: |
           url="https://prototype.laidon.buzz/prototype.json?commit=$GITHUB_SHA"
