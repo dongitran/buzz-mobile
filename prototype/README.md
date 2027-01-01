@@ -1,8 +1,8 @@
 # Web prototype
 
-A web copy of the app for looking at UI changes on a phone before they ship, at <https://prototype.laidon.buzz>. The
-server asks for a password. It is the real app: its screens, theme and navigation, with an in-memory relay and made-up
-people instead of a server.
+A web copy of the app for looking at UI changes on a phone before they ship, at <https://prototype.laidon.buzz>.
+Everybody may open it, so keep the people and messages made up. It is the real app: its screens, theme and navigation,
+with an in-memory relay instead of a server.
 
 ## Show a change
 
