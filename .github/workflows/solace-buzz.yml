@@ -5,10 +5,10 @@ name: Solace Buzz
 on:
   pull_request:
     branches: [master]
-    paths-ignore: ["**/*.md", "docs/**"]
+    paths-ignore: ["**/*.md", "docs/**", "prototype/**", ".github/workflows/prototype.yml"]
   push:
     branches: [master]
-    paths-ignore: ["**/*.md", "docs/**"]
+    paths-ignore: ["**/*.md", "docs/**", "prototype/**", ".github/workflows/prototype.yml"]
   workflow_dispatch:
 
 permissions:

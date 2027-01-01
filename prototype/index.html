@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Solace prototype">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Solace Buzz prototype</title>
+  <!-- The server asks for a password, which a browser sends with the manifest only when told to. -->
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+  <!-- Fetched at once, not when a script gets around to asking. CanvasKit and Roboto come from Google. -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preload" href="sqlite3.wasm" as="fetch" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    #loading div {
+      width: 8vmin;
+      height: 8vmin;
+      border-radius: 50%;
+      border: 1vmin solid #8884;
+      border-top-color: #888;
+      animation: turn 1s linear infinite;
+    }
+    @keyframes turn { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status" aria-label="Loading the prototype"><div></div></div>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('loading').remove());
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
