@@ -21,7 +21,7 @@ jobs:
     name: Build and deploy
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    # Hands the key to nuc2 to the branch `prototype` only.
+    # Hands the key of the server to the branch `prototype` only.
     environment:
       name: prototype
       url: https://prototype.laidon.buzz
