@@ -1,7 +1,7 @@
 name: Prototype
 
-# Builds the web prototype of the branch `prototype` and puts it at https://prototype.laidon.buzz, which asks for a
-# password. See prototype/README.md.
+# Builds the web prototype of the branch `prototype` and puts it at https://prototype.laidon.buzz, which everybody may
+# open. See prototype/README.md.
 
 on:
   push:
