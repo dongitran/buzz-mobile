@@ -1,0 +1,5 @@
+# The prototype is not part of the app: prototype/prepare.py copies it into lib/ before a web build, and only
+# there do its imports resolve. The build compiles it; analyzing it here would only report what is missing.
+analyzer:
+  exclude:
+    - "**"

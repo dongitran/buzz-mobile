@@ -1,0 +1,77 @@
+name: Prototype
+
+# Builds the web prototype of the branch `prototype` and puts it at https://prototype.laidon.buzz, which asks for a
+# password. See prototype/README.md.
+
+on:
+  push:
+    branches: [prototype]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the one that is still being built.
+concurrency:
+  group: prototype
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # Hands the key to nuc2 to the branch `prototype` only.
+    environment:
+      name: prototype
+      url: https://prototype.laidon.buzz
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Flutter and the packages of the last run, which save about 40 seconds. Only runs of this branch write what this
+      # job reads, and the release of the app uses no cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: prototype-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bin/.flutter-*.pkg', 'pubspec.lock') }}
+      - name: Install Flutter
+        run: |
+          version="$(basename bin/.flutter-*.pkg .pkg)"
+          [ -x ~/flutter/bin/flutter ] ||
+            git clone --quiet --depth 1 --branch "${version#.flutter-}" https://github.com/flutter/flutter ~/flutter
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter config --no-analytics > /dev/null
+          ~/flutter/bin/flutter precache --web --no-android --no-ios --no-linux --no-windows --no-macos --no-fuchsia
+      - name: Build
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter create --platforms=web --no-pub --project-name buzz . > /dev/null
+          python3 -I prototype/prepare.py .
+          flutter build web -t lib/prototype/main.dart --no-pub --no-wasm-dry-run
+          printf '{"commit":"%s","built":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > build/web/prototype.json
+      - name: Deploy
+        env:
+          SSH_TARGET: ${{ secrets.PROTOTYPE_SSH_TARGET }}
+          SSH_PORT: ${{ secrets.PROTOTYPE_SSH_PORT }}
+          SSH_KEY: ${{ secrets.PROTOTYPE_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.PROTOTYPE_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/prototype)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The key can do one thing only, which is what runs: unpack this and serve it. CanvasKit comes from Google's
+          # CDN, so the copy in the build stays here.
+          tar -C build/web --exclude=./canvaskit -czf - . |
+            ssh -T -i ~/.ssh/prototype -p "$SSH_PORT" -o IdentitiesOnly=yes -o ConnectionAttempts=3 \
+              -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SSH_TARGET"
+      - name: Check the address
+        run: |
+          url="https://prototype.laidon.buzz/prototype.json?commit=$GITHUB_SHA"
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$url" | grep -F "\"commit\":\"$GITHUB_SHA\""
+          echo "Live at https://prototype.laidon.buzz" >> "$GITHUB_STEP_SUMMARY"

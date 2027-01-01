@@ -11,6 +11,7 @@ own:
 | `solace-buzz/identity.init.gradle` | Package name `xyz.goodjob.solacebuzz` and the name on the home screen |
 | `solace-buzz/smoke-test.sh` | Opens the finished app on a phone or emulator |
 | `solace-buzz/sign.sh` | Signs the app, after checking that it is the right one |
+| `prototype/`, `.github/workflows/prototype.yml` | A web copy of the app for looking at UI changes, see [prototype/README.md](../prototype/README.md) |
 
 ## Install
 
