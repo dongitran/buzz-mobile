@@ -44,6 +44,17 @@ FAKE_RELAY_AUX = (
     "event.kind == EventKind.nip29DeleteEvent ||\n                  event.kind == EventKind.reaction) &&\n"
     "              event.channelId?.toLowerCase() == channel &&",
 )
+# The tests never search, so the test relay refuses the filter; the prototype's search finds words in messages.
+FAKE_RELAY_SEARCH_KEY = ("const _filterKeys = {\n", "const _filterKeys = {\n  'search',\n")
+FAKE_RELAY_SEARCH = (
+    "    for (final MapEntry(:key, :value) in filter.entries) {\n",
+    "    final search = filter['search'] as String?;\n"
+    "    if (search != null &&\n"
+    "        !event.content.toLowerCase().contains(search.toLowerCase())) {\n"
+    "      return false;\n"
+    "    }\n"
+    "    for (final MapEntry(:key, :value) in filter.entries) {\n",
+)
 FAKE_RELAY_CONSTRUCTOR = (
     "  }) : _now = now,\n       _elapsed = elapsed,\n       keys = keys ?? nostr.Keys.generate() {\n  }\n",
     "  }) : _now = now,\n       _elapsed = elapsed,\n       keys = keys ?? nostr.Keys.generate();\n",
@@ -133,7 +144,8 @@ def make_fake_relay(root: pathlib.Path) -> None:
         if text.count(cut) != 1:
             fail(f"{helper.relative_to(root)} changed, not found once: {cut!r}")
         text = text.replace(cut, "")
-    for old, new in (FAKE_RELAY_CONSTRUCTOR, FAKE_RELAY_AUX, FAKE_RELAY_SIGN, FAKE_RELAY_IMPORT):
+    changes = (FAKE_RELAY_CONSTRUCTOR, FAKE_RELAY_AUX, FAKE_RELAY_SIGN, FAKE_RELAY_IMPORT)
+    for old, new in (*changes, FAKE_RELAY_SEARCH_KEY, FAKE_RELAY_SEARCH):
         if text.count(old) != 1:
             fail(f"{helper.relative_to(root)} changed, not found once: {old!r}")
         text = text.replace(old, new)
