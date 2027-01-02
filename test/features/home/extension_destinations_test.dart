@@ -83,9 +83,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MessagesNavigationBar), findsOneWidget);
 
-    // The bar stays up over a phone chat. While the chat holds work, such as
+    // The bar stays beside a tablet's chat. While the chat holds work, such as
     // a voice note still recording, opening a destination would cover the
     // chat and discard it, so neither a tap nor an assistive tap opens one.
+    tester.view.physicalSize = const Size(1024, 768);
+    await tester.pumpAndSettle();
     tester
         .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
         .selectTab(MobileTab.messages);
@@ -127,6 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Conversation'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
+    tester.view.physicalSize = const Size(402, 874);
 
     // Only the destinations that leave every tab a full touch target get a
     // button: here the first. The tabs keep the room they have beside one

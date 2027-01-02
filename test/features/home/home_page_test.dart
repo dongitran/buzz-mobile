@@ -307,7 +307,7 @@ void main() {
     await tester.pumpWidget(await buildHome());
     await tester.pumpAndSettle();
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     Future<void> select(MobileTab tab) async {
       bar().selectTab(tab);
       await tester.pumpAndSettle();
@@ -318,7 +318,9 @@ void main() {
     await select(MobileTab.messages);
     expect(find.byType(CatchUpPage), findsNothing);
 
-    // The bar stays up over a chat, so the list is always one tap away.
+    // A chat takes the whole screen on an Android phone. Its bar only waits
+    // off screen, so this test can still switch tabs under the chat, as a
+    // shortcut or a link does.
     final pane = tester
         .widget<AdaptiveConversationPane>(find.byType(AdaptiveConversationPane))
         .controller;
@@ -339,18 +341,11 @@ void main() {
 
     await open();
     expect(find.text('Conversation'), findsOneWidget);
-    expect(find.byType(MessagesNavigationBar), findsOneWidget);
-    // The chat's bottom inset clears the bar.
+    expect(find.byType(MessagesNavigationBar), findsNothing);
+    // Nothing is kept clear of a bar that isn't there.
     final chat = tester.element(find.text('Conversation'));
-    expect(
-      874 - MediaQuery.viewPaddingOf(chat).bottom,
-      closeTo(
-        tester.getRect(find.byType(MessagesNavigationBar)).top -
-            (expressiveToolbar ? 12 : 24),
-        .01,
-      ),
-    );
-    // A sheet over the chat isn't left beneath the bar.
+    expect(MediaQuery.viewPaddingOf(chat).bottom, 0);
+    // A sheet over the chat, and closing it, leaves the bar away.
     unawaited(
       showModalBottomSheet<void>(
         context: chat,
@@ -361,7 +356,7 @@ void main() {
     expect(find.byType(MessagesNavigationBar), findsNothing);
     Navigator.of(tester.element(find.text('Sheet'))).pop();
     await tester.pumpAndSettle();
-    expect(find.byType(MessagesNavigationBar), findsOneWidget);
+    expect(find.byType(MessagesNavigationBar), findsNothing);
     // A root sheet pauses the chat but leaves it shown, so its live
     // subscriptions stay open.
     unawaited(
@@ -376,7 +371,7 @@ void main() {
     expect(ConversationPaneScope.isShownOf(chat), isTrue);
     Navigator.of(tester.element(find.text('Root sheet'))).pop();
     await tester.pumpAndSettle();
-    // A thread keeps the bar and its clearance; a details page doesn't.
+    // Nor does a thread or a details page bring it back.
     final chatNavigator = Navigator.of(chat);
     unawaited(
       chatNavigator.push(
@@ -386,7 +381,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(MessagesNavigationBar), findsOneWidget);
+    expect(find.byType(MessagesNavigationBar), findsNothing);
     expect(
       MediaQuery.viewPaddingOf(tester.element(find.text('Thread'))).bottom,
       MediaQuery.viewPaddingOf(chat).bottom,
@@ -404,7 +399,7 @@ void main() {
     expect(find.byType(MessagesNavigationBar), findsNothing);
     chatNavigator.pop();
     await tester.pumpAndSettle();
-    expect(find.byType(MessagesNavigationBar), findsOneWidget);
+    expect(find.byType(MessagesNavigationBar), findsNothing);
     // Home only hides a chat opened in Messages, so staged work waits with
     // it behind Home.
     keepsWork = true;
@@ -454,12 +449,12 @@ void main() {
         null,
       ),
     );
-    // A phone's tab bar, the rail of an open Duo tall enough to hold the
-    // button, and, where the bar has no room for one, the community menu:
-    // on a narrow phone and beside a wide layout's conversation pane.
+    // The rail of an open Duo tall enough to hold the button, the tab bar
+    // beside a wide layout's conversation pane, and, where a chat leaves no
+    // button, the community menu: on phones, whose chats hide the bar.
     for (final scenario
         in <({Size size, double rail, double? buttonSize, bool ios})>[
-          (size: const Size(402, 874), rail: 0.0, buttonSize: 56.0, ios: false),
+          (size: const Size(402, 874), rail: 0.0, buttonSize: null, ios: false),
           (size: const Size(951, 800), rail: 76.0, buttonSize: 44.0, ios: true),
           (size: const Size(320, 800), rail: 0.0, buttonSize: null, ios: false),
           (
@@ -668,7 +663,7 @@ void main() {
     useTablet(tester);
     await pumpMessages(tester, await buildHome());
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     const help = ValueKey('keyboard-shortcuts-help');
     // Messages' chat beside its list, then Activity's chat sharing Home's
     // route: each ends its voice note when a root sheet covers Home.
@@ -718,7 +713,9 @@ void main() {
       messagesChat.context(),
     ).bottom;
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     final activityChat = openWorkingChat(
@@ -808,8 +805,9 @@ void main() {
       tester.view.viewPadding = FakeViewPadding(right: scenario.rail);
       tester.view.padding = tester.view.viewPadding;
       await pumpMessages(tester, await buildHome(agentsTab: true));
-      MessagesNavigationBar bar() =>
-          tester.widget(find.byType(MessagesNavigationBar));
+      MessagesNavigationBar bar() => tester.widget(
+        find.byType(MessagesNavigationBar, skipOffstage: false),
+      );
       bar().selectTab(MobileTab.activity);
       await tester.pumpAndSettle();
       tester.view.physicalSize = scenario.resized;
@@ -972,8 +970,9 @@ void main() {
     for (final size in [const Size(1024, 768), const Size(402, 874)]) {
       tester.view.physicalSize = size;
       await pumpMessages(tester, await buildHome());
-      MessagesNavigationBar bar() =>
-          tester.widget(find.byType(MessagesNavigationBar));
+      MessagesNavigationBar bar() => tester.widget(
+        find.byType(MessagesNavigationBar, skipOffstage: false),
+      );
       bar().selectTab(MobileTab.activity);
       await tester.pumpAndSettle();
       var staged = true;
@@ -1051,8 +1050,9 @@ void main() {
           tester,
           await buildHome(bestie: bestie, bestieChannel: bestieChat),
         );
-        MessagesNavigationBar bar() =>
-            tester.widget(find.byType(MessagesNavigationBar));
+        MessagesNavigationBar bar() => tester.widget(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        );
         Future<void> stepDown() async {
           await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
           await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -1132,7 +1132,7 @@ void main() {
     // Without a tab of its own, Agents pushes over the current tab.
     await pumpMessages(tester, await buildHome());
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     openWorkingChat(
@@ -1163,7 +1163,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     var staged = true;
     final chat = openWorkingChat(
       tester,
@@ -1222,7 +1222,9 @@ void main() {
     openWorkingChat(tester, messagesPane(tester), staged: () => true);
     await tester.pumpAndSettle();
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     openWorkingChat(
@@ -1249,7 +1251,9 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     final chat = openWorkingChat(
@@ -1299,7 +1303,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome(agentsTab: true));
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     // New's channel and DM, the Bestie shortcut and delivered Bestie notes
     // all open into Messages' pane.
     for (final tab in [MobileTab.activity, MobileTab.agents]) {
@@ -1333,7 +1337,7 @@ void main() {
       await buildHome(agentsTab: true, inboxUnreadUpdates: unread),
     );
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.agents);
     await tester.pumpAndSettle();
     // Messages' page, and the menu in its header, rebuild while Agents shows.
@@ -1356,7 +1360,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome(agentsTab: true));
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bool messagesTicks() => TickerMode.valuesOf(
       tester.element(find.byType(ChannelsPage, skipOffstage: false)),
     ).enabled;
@@ -1379,7 +1383,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome(agentsTab: true));
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     final pages = {
       MobileTab.activity: find.byType(ActivityPage, skipOffstage: false),
       MobileTab.agents: find.text('Agents tab', skipOffstage: false),
@@ -1461,7 +1465,7 @@ void main() {
       ),
     );
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     // A tab not yet visited has no page to read.
     ValueListenable<int>? signalOf<T extends Widget>(
       ValueListenable<int>? Function(T) read,
@@ -1527,7 +1531,9 @@ void main() {
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.messages);
     await tester.pumpAndSettle();
     expect(find.text('Open chat'), findsNothing);
@@ -1564,7 +1570,7 @@ void main() {
       ),
     );
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     unawaited(
@@ -1656,7 +1662,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome(agentsTab: true));
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     expect(bar().showSearch, isTrue);
     final heading = find.descendant(
       of: find.byType(ChannelsPage),
@@ -1813,8 +1819,9 @@ void main() {
       // an action menu holds none.
       for (final holdsWork in [false, true]) {
         await pumpMessages(tester, await buildHome());
-        MessagesNavigationBar bar() =>
-            tester.widget(find.byType(MessagesNavigationBar));
+        MessagesNavigationBar bar() => tester.widget(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        );
         Future<void> openSheet() async {
           unawaited(
             showBuzzModalBottomSheet<void>(
@@ -1893,7 +1900,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     Future<void> select(MobileTab tab) async {
       bar().selectTab(tab);
       await tester.pumpAndSettle();
@@ -1967,7 +1974,9 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     final list = tester.state(find.byType(ActivityPage));
@@ -2010,7 +2019,7 @@ void main() {
       ),
     );
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     ProviderScope.containerOf(
@@ -2118,7 +2127,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     openWorkingChat(
@@ -2160,7 +2171,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     var activityChatBuilds = 0;
@@ -2217,7 +2228,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     final chat = openWorkingChat(
@@ -2262,7 +2273,9 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     final rebuilds = <String>[];
@@ -3665,7 +3678,9 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpMessages(tester, await buildHome());
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.home);
     await tester.pumpAndSettle();
     final menu = tester.widget<IosMessageCreateButton>(
@@ -4009,13 +4024,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+          .widget<MessagesNavigationBar>(
+            find.byType(MessagesNavigationBar, skipOffstage: false),
+          )
           .axis,
       Axis.horizontal,
     );
     // On a phone, a chat opened from Home shows over it.
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.home);
     await tester.pumpAndSettle();
     pane.open('sample', (_) => const Text('Phone chat'), reopen: true);
@@ -4180,7 +4199,9 @@ void main() {
       expect(find.byKey(const Key('search-close')), findsNothing);
       expect(
         tester
-            .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+            .widget<MessagesNavigationBar>(
+              find.byType(MessagesNavigationBar, skipOffstage: false),
+            )
             .selectedTab,
         MobileTab.search,
       );
@@ -4557,7 +4578,9 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     tester
-        .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+        .widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        )
         .selectTab(MobileTab.activity);
     await tester.pumpAndSettle();
     final working = openWorkingChat(
@@ -6516,8 +6539,9 @@ void main() {
     ) async {
       useTablet(tester);
       await tester.pumpWidget(await buildHome(tipSeen: false));
-      MessagesNavigationBar bar() =>
-          tester.widget(find.byType(MessagesNavigationBar));
+      MessagesNavigationBar bar() => tester.widget(
+        find.byType(MessagesNavigationBar, skipOffstage: false),
+      );
       bar().selectTab(
         tab == MobileTab.home ? MobileTab.messages : MobileTab.activity,
       );
@@ -6736,7 +6760,9 @@ void main() {
     expect(prefs.containsKey('inbox.optionsTip.v2'), isFalse);
     expect(
       tester
-          .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+          .widget<MessagesNavigationBar>(
+            find.byType(MessagesNavigationBar, skipOffstage: false),
+          )
           .selectedTab,
       MobileTab.activity,
     );
@@ -6755,7 +6781,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(await buildHome(tipSeen: false));
     MessagesNavigationBar bar() =>
-        tester.widget(find.byType(MessagesNavigationBar));
+        tester.widget(find.byType(MessagesNavigationBar, skipOffstage: false));
     bar().selectTab(MobileTab.messages);
     await tester.pumpAndSettle();
     tester.view.physicalSize = const Size(390, 844);
@@ -6791,7 +6817,9 @@ void main() {
         );
         if (tab == MobileTab.activity) {
           tester
-              .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+              .widget<MessagesNavigationBar>(
+                find.byType(MessagesNavigationBar, skipOffstage: false),
+              )
               .selectTab(tab);
         }
         tester.view.physicalSize = const Size(669, 951);
@@ -6935,7 +6963,9 @@ void main() {
       );
       expect(
         tester
-            .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+            .widget<MessagesNavigationBar>(
+              find.byType(MessagesNavigationBar, skipOffstage: false),
+            )
             .selectedTab,
         MobileTab.home,
       );
@@ -7086,7 +7116,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<MessagesNavigationBar>(find.byType(MessagesNavigationBar))
+          .widget<MessagesNavigationBar>(
+            find.byType(MessagesNavigationBar, skipOffstage: false),
+          )
           .selectedTab,
       MobileTab.activity,
     );

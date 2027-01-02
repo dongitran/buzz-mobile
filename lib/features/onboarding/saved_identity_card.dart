@@ -8,6 +8,7 @@ import '../../shared/theme/theme.dart';
 import '../../shared/theme/buzz_icons.dart';
 import '../../shared/utils/string_utils.dart';
 import '../../shared/widgets/avatar_image.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 /// An explicit saved-key choice using available cached profile metadata.
 class SavedIdentityCard extends ConsumerWidget {
@@ -54,10 +55,9 @@ class SavedIdentityCard extends ConsumerWidget {
             AvatarImage(
               imageUrl: profile?.avatarUrl,
               radius: 24,
-              fallback: Center(
-                child: Text(
-                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-                ),
+              fallback: AvatarInitial(
+                seed: identity.pubkey,
+                initial: name.isEmpty ? '?' : name.characters.first,
               ),
             ),
             const SizedBox(width: Grid.twelve),

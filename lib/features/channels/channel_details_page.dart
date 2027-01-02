@@ -998,16 +998,15 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   radius: 40,
                   isAgent: counterpartProfile?.isAgent ?? false,
                   backgroundColor: context.controlSurface,
-                  fallback: Text(
-                    counterpartProfile?.initial ??
+                  fallback: AvatarInitial(
+                    key: fallbackKey,
+                    seed: counterpart,
+                    initial:
+                        counterpartProfile?.initial ??
                         dmAvatarInitial(
                           resolvedChannel,
                           currentPubkey: resolvedCurrentPubkey,
                         ),
-                    key: fallbackKey,
-                    style: context.textTheme.headlineMedium?.copyWith(
-                      color: context.colors.onPrimaryContainer,
-                    ),
                   ),
                 ),
         ),
@@ -1128,7 +1127,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 buttonCenterX: iosGlassChannelHeaderButtonCenterX,
               )
             : null,
-        iconColor: context.colors.primary,
+        iconColor: context.colors.onSurface,
         actions: [
           SizedBox(
             width: usesNativeIosGlassBackButton

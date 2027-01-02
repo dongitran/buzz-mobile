@@ -1,4 +1,3 @@
-import 'package:buzz/shared/widgets/android_foldable.dart';
 import 'text_outbox_provider.dart';
 import 'text_outbox_rows.dart';
 import 'message_author_visibility.dart';
@@ -30,7 +29,6 @@ import 'edit_authority.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/navigation_button_surface.dart';
-import '../../shared/widgets/profile_workspace.dart';
 import '../../shared/widgets/covered_route_keyboard_insets.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
@@ -84,6 +82,7 @@ import 'date_header_scroll_activity.dart';
 import 'reading_marks.dart';
 import 'saved_channel_page.dart';
 import 'timeline_message.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 part 'thread_detail_page/nested_thread_summary_row.dart';
 part 'thread_detail_page/message_list.dart';

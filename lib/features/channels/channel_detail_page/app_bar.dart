@@ -37,9 +37,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stacked =
-        ConversationRailBackScope.enabledOf(context) ||
-        usesPhoneConversationHeader(context);
+    final stacked = ConversationRailBackScope.enabledOf(context);
     final prefix = channel.isDm ? 'dm' : 'channel';
     if (stacked && avatars.isNotEmpty) {
       return PhoneConversationHeader(
@@ -285,6 +283,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
                     standalone: avatars.length == 1,
                     isAgent: avatars[i].avatarIsAgent,
                     initial: avatars[i].avatarInitial ?? '?',
+                    seed: avatars[i].avatarIdentity,
                   ),
                 ),
               ),
@@ -297,8 +296,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
 }
 
 double _channelHeaderBottom(BuildContext context) =>
-    usesPhoneConversationHeader(context) ||
-        ConversationRailBackScope.enabledOf(context)
+    ConversationRailBackScope.enabledOf(context)
     ? Grid.half
     : conversationNavigationBottomPadding(context, detail: true);
 
@@ -349,9 +347,8 @@ FrostedAppBar _useChannelAppBar(
   );
   final centerTitle =
       defaultTargetPlatform != TargetPlatform.android ||
-      usesPhoneConversationHeader(context) ||
       ConversationRailBackScope.enabledOf(context);
-  final headerIconColor = context.colors.primary;
+  final headerIconColor = context.colors.onSurface;
   final openDetails = stableStreamChrome
       ? openLatestChannelDetails
       : openChannelDetails;

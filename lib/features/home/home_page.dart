@@ -41,6 +41,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/hosted/organization_environment.dart';
+import '../../shared/theme/avatar_palette.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/theme/buzz_icons.dart';
 import '../../shared/community/community_membership_provider.dart';
@@ -293,11 +294,15 @@ class HomePage extends StatelessWidget {
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
     final barBottom = mobileTabBarBottom(context);
     final barTop = barBottom + floatingRowHeight;
-    // A chat under the bar treats it as a taller home indicator: its composer
-    // rests above it and the keyboard slides over it. One fixed value, so
-    // nothing in the chat relays out while the keyboard moves.
-    final conversationClearance =
-        barTop + (expressiveToolbar ? Grid.twelve : Grid.sm);
+    // A chat on an Android phone takes the whole screen, and the bar is back
+    // with the list. iOS keeps its bar over the chat, which treats it as a
+    // taller home indicator: its composer rests above it and the keyboard
+    // slides over it. One fixed value, so nothing in the chat relays out while
+    // the keyboard moves.
+    final barLeavesChats = defaultTargetPlatform == TargetPlatform.android;
+    final conversationClearance = phoneNavigation && !barLeavesChats
+        ? barTop + (expressiveToolbar ? Grid.twelve : Grid.sm)
+        : 0.0;
     final homeCommunityAvatar = useMemoized(GlobalKey.new);
     final messagesLayout = useRef<(double, double, EdgeInsets)?>(null);
     // Read by the memoized Messages page, which a tab switch doesn't rebuild.
@@ -853,9 +858,7 @@ class HomePage extends StatelessWidget {
                       preferredListWidth: sidebarWidth,
                       // Its chat's rail controls sit below the workspace's.
                       listToolbarSlots: railSlots,
-                      detailBottomClearance: phoneNavigation
-                          ? conversationClearance
-                          : 0,
+                      detailBottomClearance: conversationClearance,
                       child: MediaQueryOverride(
                         transform: overviewListMedia,
                         child: slide(
@@ -930,9 +933,7 @@ class HomePage extends StatelessWidget {
               controller: searchConversations,
               preferredListWidth: sidebarWidth,
               listToolbarSlots: railSlots,
-              detailBottomClearance: phoneNavigation
-                  ? conversationClearance
-                  : 0,
+              detailBottomClearance: conversationClearance,
               child: MediaQueryOverride(
                 transform: overviewListMedia,
                 child: SearchPage(
@@ -984,21 +985,24 @@ class HomePage extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: barBottom),
                 child: SizedBox(
                   height: floatingRowHeight,
-                  // The bar stays with a chat and its threads, and steps aside
-                  // for a sheet, viewer or other page opened over them.
+                  // Where the bar stays with a chat and its threads, it still
+                  // steps aside for a sheet, viewer or other page over them.
                   child: ValueListenableBuilder(
                     valueListenable: activePane.detailCovered,
                     builder: (_, detailCovered, _) =>
                         detailCovered && activePane.selectedId != null && !wide
                         ? const SizedBox.shrink()
-                        : _HiddenUnderKeyboard(
-                            child: _NativeControlsGate(
-                              builder: (_, nativeControlsVisible) =>
-                                  (defaultTargetPlatform !=
-                                          TargetPlatform.iOS ||
-                                      nativeControlsVisible)
-                                  ? tabBarWithNew()
-                                  : const SizedBox.shrink(),
+                        : _StepsAside(
+                            aside: barLeavesChats && !showWorkspaceNavigation,
+                            child: _HiddenUnderKeyboard(
+                              child: _NativeControlsGate(
+                                builder: (_, nativeControlsVisible) =>
+                                    (defaultTargetPlatform !=
+                                            TargetPlatform.iOS ||
+                                        nativeControlsVisible)
+                                    ? tabBarWithNew()
+                                    : const SizedBox.shrink(),
+                              ),
                             ),
                           ),
                   ),
@@ -1046,9 +1050,7 @@ class HomePage extends StatelessWidget {
                 child: AdaptiveConversationPane(
                   controller: conversations,
                   pauseCoveredList: false,
-                  detailBottomClearance: phoneNavigation
-                      ? conversationClearance
-                      : 0,
+                  detailBottomClearance: conversationClearance,
                   strip: strip,
                   preferredListWidth: sidebarWidth,
                   expandList: expandHome,

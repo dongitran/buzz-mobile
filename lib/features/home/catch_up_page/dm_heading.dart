@@ -56,7 +56,15 @@ class _DmHeading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(prefix, style: style),
+          Builder(
+            builder: (context) => Text(
+              prefix,
+              style: style.copyWith(
+                fontSize: context.textTheme.bodySmall?.fontSize,
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
           LayoutBuilder(
             builder: (context, constraints) => _fitNames(
               context,
@@ -105,7 +113,7 @@ class _DmHeading extends StatelessWidget {
         }
 
         var low = 16;
-        var high = 26;
+        var high = 18;
         if (!fits(low) && count > 1) continue;
         while (low < high) {
           final mid = (low + high + 1) ~/ 2;

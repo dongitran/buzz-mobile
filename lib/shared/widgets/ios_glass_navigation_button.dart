@@ -168,7 +168,7 @@ class IosGlassNavigationButton extends HookWidget {
     final highlighted = useState(false);
     final onPressedRef = useRef(onPressed)..value = onPressed;
     final brightness = context.theme.brightness.name;
-    final effectiveForeground = foregroundColor ?? context.colors.primary;
+    final effectiveForeground = foregroundColor ?? context.colors.onSurface;
     final backgroundValue = backgroundColor?.toARGB32();
     final foregroundValue = effectiveForeground.toARGB32();
     final swatchColorValue = swatchColor?.toARGB32();
@@ -288,7 +288,7 @@ class IosGlassNavigationButton extends HookWidget {
   }
 
   Widget _buildFallback(BuildContext context) {
-    final effectiveForeground = foregroundColor ?? context.colors.primary;
+    final effectiveForeground = foregroundColor ?? context.colors.onSurface;
     final enabled = onPressed != null;
     final resolvedButtonCenterX = buttonCenterX ?? width / 2;
     return Semantics(

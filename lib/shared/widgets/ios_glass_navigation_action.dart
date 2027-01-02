@@ -50,7 +50,7 @@ class IosGlassNavigationAction extends HookWidget {
     final nativeChannel = useState<MethodChannel?>(null);
     final onPressedRef = useRef(onPressed)..value = onPressed;
     final brightness = context.theme.brightness.name;
-    final effectiveForeground = foregroundColor ?? context.colors.primary;
+    final effectiveForeground = foregroundColor ?? context.colors.onSurface;
     final foregroundValue = effectiveForeground.toARGB32();
     final enabled = onPressed != null;
 

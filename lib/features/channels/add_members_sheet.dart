@@ -16,6 +16,7 @@ import '../../shared/widgets/confirmation_dialog.dart';
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/relay/relay.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import 'channel.dart';
 import 'channel_management_provider.dart';
 import 'ios_add_members_sheet.dart';
@@ -491,7 +492,10 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                                   imageUrl: avatarUrl(user),
                                   radius: 20,
                                   backgroundColor: context.controlSurface,
-                                  fallback: Text(user.initial),
+                                  fallback: AvatarInitial(
+                                    seed: user.pubkey,
+                                    initial: user.initial,
+                                  ),
                                   isAgent: user.isAgent,
                                 ),
                                 title: Text(

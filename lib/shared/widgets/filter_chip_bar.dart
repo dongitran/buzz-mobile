@@ -182,7 +182,7 @@ class FilterChipBar<T> extends StatelessWidget {
                             fillWidth: true,
                             deferMenuActions: false,
                             selected: _isSelected(items[index]),
-                            foregroundColor: context.colors.primary,
+                            foregroundColor: context.colors.onSurface,
                             selectedIndex: items[index].menuCheckedIndex,
                             actions: [
                               for (final choice in menu)
@@ -216,7 +216,7 @@ class FilterChipBar<T> extends StatelessWidget {
                             .max(height - 8, minControlHeight)
                             .toDouble(),
                         fillWidth: true,
-                        foregroundColor: context.colors.primary,
+                        foregroundColor: context.colors.onSurface,
                       ),
                     ),
                 ],

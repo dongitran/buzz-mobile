@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../animated_avatar.dart';
 import 'avatar_image.dart';
+import 'avatar_initial.dart';
 import 'avatar_shape.dart';
 import 'preset_agent_avatar.dart';
 import 'progressive_animated_avatar.dart';
@@ -14,6 +15,7 @@ class DmHeaderPortrait extends StatelessWidget {
     required this.isAgent,
     required this.initial,
     required this.size,
+    this.seed,
     this.standalone = false,
     this.animate = true,
   });
@@ -21,6 +23,9 @@ class DmHeaderPortrait extends StatelessWidget {
   final String? imageUrl;
   final bool isAgent;
   final String initial;
+
+  /// Picks the colour behind the initial: the person's pubkey.
+  final String? seed;
   final double size;
   final bool standalone;
   final bool animate;
@@ -41,16 +46,7 @@ class DmHeaderPortrait extends StatelessWidget {
 
   Widget _buildPortrait(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final textStyle = Theme.of(context).textTheme.titleSmall;
-    final fallback = Center(
-      child: Text(
-        initial,
-        style: textStyle?.copyWith(
-          color: colors.onPrimaryContainer,
-          fontSize: (textStyle.fontSize ?? 14) * (size / 48).clamp(0.0, 1.0),
-        ),
-      ),
-    );
+    final fallback = AvatarInitial(seed: seed ?? initial, initial: initial);
     if (!animate || !playsAnimation(imageUrl, isAgent)) {
       return AvatarImage(
         imageUrl: imageUrl,

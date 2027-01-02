@@ -15,6 +15,7 @@ import '../channels/message_mention_pill.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../profile/user_profile_sheet.dart';
 import '../../shared/profile/user_profile.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import 'forum_models.dart';
 
 /// Card displaying a forum post preview in the posts list.
@@ -364,13 +365,7 @@ class _PostAvatar extends StatelessWidget {
       notificationSender: pubkey,
       radius: 14,
       backgroundColor: context.controlSurface,
-      fallback: Text(
-        initial,
-        style: context.textTheme.labelSmall?.copyWith(
-          color: context.colors.onPrimaryContainer,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      fallback: AvatarInitial(seed: pubkey, initial: initial),
       isAgent: isAgent,
     );
   }

@@ -15,6 +15,7 @@ import '../../shared/widgets/avatar_image.dart';
 
 import '../../shared/theme/buzz_icons.dart';
 import '../../shared/theme/theme.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import 'channel_identity_names_provider.dart';
 import 'mentions/mention_candidates_provider.dart';
 
@@ -185,15 +186,12 @@ class MessageMentionPill extends ConsumerWidget {
                             ? context.controlSurface
                             : Colors.transparent,
                         fallback: personAvatar
-                            ? Text(
-                                profile?.initial ??
-                                    (label.trim().characters.firstOrNull ?? '?')
-                                        .toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: size * 0.4,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.colors.onPrimaryContainer,
-                                ),
+                            ? AvatarInitial(
+                                seed: key,
+                                initial:
+                                    profile?.initial ??
+                                    (label.trim().characters.firstOrNull ??
+                                        '?'),
                               )
                             : icon,
                         isAgent: isAgent,

@@ -44,7 +44,7 @@ class IosMediaCarousel extends HookWidget {
     final latest = useRef(this)..value = this;
     final brightness = Theme.of(context).brightness.name;
     // Tints UIKit's loading shimmer like Flutter's SkeletonShimmer.
-    final skeletonColor = Theme.of(context).colorScheme.primary.toARGB32();
+    final skeletonColor = Theme.of(context).colorScheme.onSurface.toARGB32();
     final labelSignature = Object.hashAll(labels);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final configuration = <String, Object>{

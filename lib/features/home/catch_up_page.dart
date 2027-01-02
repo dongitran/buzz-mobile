@@ -79,6 +79,7 @@ import '../../shared/relay/relay.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/read_state/read_state_format.dart';
 import '../../shared/read_state/read_state_provider.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import '../activity/inbox_local_state_provider.dart';
 
 part 'catch_up_page/held_position.dart';
@@ -90,10 +91,6 @@ part 'catch_up_page/unread_thread_exchange.dart';
 part 'catch_up_page/motion.dart';
 part 'catch_up_page/swipe_gap.dart';
 part 'catch_up_page/retained_updates.dart';
-
-final _recapSpacing = TextStyle(
-  letterSpacing: messageBodyTextStyle.letterSpacing,
-);
 
 ({Color background, Color card}) _catchUpColors(ThemeData theme) {
   if (theme.brightness == Brightness.dark) {
@@ -595,6 +592,25 @@ class CatchUpPage extends HookConsumerWidget {
                 ),
             ],
       leading: pushed || communityActions.isEmpty ? null : communityMenu,
+      // Names the community beside its avatar, which alone says little.
+      title:
+          sharedHeader ||
+              pushed ||
+              communityActions.isEmpty ||
+              communityName.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(left: Grid.xxs),
+              child: Text(
+                communityName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.titleMedium?.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
       actions: [
         if (pushed && communityActions.isNotEmpty) communityMenu,
         for (final action in headerActions)
@@ -716,7 +732,7 @@ class CatchUpPage extends HookConsumerWidget {
                             child: loadingTitle
                                 ? _LoadingGreeting(
                                     style: heading.copyWith(
-                                      color: context.colors.primary,
+                                      color: context.colors.onSurface,
                                     ),
                                     waitingForConnection:
                                         waitingForConnection.value,

@@ -117,15 +117,12 @@ class _MentionSuggestions extends StatelessWidget {
               imageUrl: avatarUrl,
               radius: 18,
               backgroundColor: context.controlSurface,
-              fallback: Text(
+              fallback: AvatarInitial(
+                seed: candidate.pubkey,
                 // Name-derived for named candidates; keyed to the hex
                 // public key for unnamed ones so the compact-npub label
                 // doesn't render `N` for everyone.
-                candidate.initial,
-                style: messageCaptionTextStyle.copyWith(
-                  color: context.colors.onPrimaryContainer,
-                  fontWeight: FontWeight.w600,
-                ),
+                initial: candidate.initial,
               ),
               isAgent: candidate.isAgent,
             ),

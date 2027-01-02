@@ -6,17 +6,8 @@ FrostedAppBar _threadAppBar(
   Channel? channel,
   String? currentPubkey,
 ) {
-  final phone = usesPhoneConversationHeader(context);
-  final stacked = phone || ConversationRailBackScope.enabledOf(context);
-  final portraits =
-      stacked ||
-      AndroidFoldable.compactOf(context) ||
-      (defaultTargetPlatform == TargetPlatform.android &&
-          ConversationPaneScope.maybeOf(context) != null &&
-          usesConversationPanes(
-            context,
-            windowSize: ProfileWorkspace.windowSizeOf(context),
-          ));
+  final stacked = ConversationRailBackScope.enabledOf(context);
+  final portraits = stacked || defaultTargetPlatform == TargetPlatform.android;
   final channelDisplayName = channel == null
       ? ''
       : !portraits && channel.isDm
@@ -90,7 +81,10 @@ FrostedAppBar _threadAppBar(
                     ),
                   ),
                   child: _ThreadHeaderTitle(
-                    portrait: conversationHeaderPortrait(header.avatars),
+                    portrait: conversationHeaderPortrait(
+                      header.avatars,
+                      portraitKey: const ValueKey('dm-header-avatar'),
+                    ),
                     subtitle: header.label,
                     label: header.label.isEmpty
                         ? 'Thread'
@@ -126,7 +120,7 @@ FrostedAppBar _threadAppBar(
     alwaysFrosted: true,
     nativeViewSuppressed: messageActionBackdropActive,
     nativeTitle: 'Thread',
-    stackedTitle: stacked && portraitTitle != null,
+    stackedTitle: portraitTitle != null,
     nativeSubtitle: channelDisplayName,
     onNativeTitlePressed: onTitlePressed,
     nativeTitleAccessibilityLabel: titleLabel,
@@ -141,12 +135,12 @@ FrostedAppBar _threadAppBar(
             nativeViewSuppressed: messageActionBackdropActive,
           )
         : null,
-    iconColor: context.colors.primary,
+    iconColor: context.colors.onSurface,
     // "Thread" over the conversation it belongs to, centered and apart from
     // Back, matching the native iOS header. Back returns to wherever the
     // thread was opened from; the title is the way into the conversation.
     centerTitle: portraitTitle == null || stacked,
-    titleContentHeight: stacked ? phoneThreadHeaderHeight : 0,
+    titleContentHeight: _threadTitleContentHeight(context),
     title:
         portraitTitle ??
         ConstrainedBox(
@@ -281,13 +275,25 @@ class _ThreadHeaderTitle extends StatelessWidget {
   }
 }
 
+/// Room for the two lines beside the portraits. Larger text makes the header a
+/// little taller, and beyond that only the first line shows.
+double _threadTitleContentHeight(BuildContext context) {
+  if (ConversationRailBackScope.enabledOf(context)) {
+    return phoneThreadHeaderHeight;
+  }
+  if (defaultTargetPlatform != TargetPlatform.android) return 0;
+  double line(TextStyle? style) =>
+      MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 14) *
+      (style?.height ?? 1.2);
+  return math.min(
+    Grid.xl,
+    line(context.textTheme.titleSmall) + line(context.textTheme.bodySmall),
+  );
+}
+
 double _threadHeaderHeight(BuildContext context) => frostedAppBarHeight(
   context,
-  titleContentHeight:
-      usesPhoneConversationHeader(context) ||
-          ConversationRailBackScope.enabledOf(context)
-      ? phoneThreadHeaderHeight
-      : 0,
+  titleContentHeight: _threadTitleContentHeight(context),
   bottomHeight: conversationNavigationBottomPadding(context, detail: true),
   alignWithStatusRegion: true,
   stackedFoldTitle: ConversationRailBackScope.enabledOf(context),

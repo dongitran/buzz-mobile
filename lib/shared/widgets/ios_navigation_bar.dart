@@ -700,6 +700,7 @@ class IosNavigationBar extends HookConsumerWidget {
                       imageUrl: titleAvatars[i].imageUrl,
                       isAgent: titleAvatars[i].avatarIsAgent,
                       initial: titleAvatars[i].avatarInitial ?? '?',
+                      seed: titleAvatars[i].avatarIdentity,
                       size: size,
                       standalone: titleAvatars.length == 1 && !inlinePortrait,
                     ),

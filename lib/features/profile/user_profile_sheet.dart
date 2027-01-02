@@ -41,6 +41,7 @@ import 'profile_edit_page.dart';
 import 'profile_artwork_theme.dart';
 import 'profile_details.dart';
 import '../../shared/profile/user_cache_provider.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import 'user_status_cache_provider.dart';
 import 'status_mention.dart';
 
@@ -467,6 +468,7 @@ class UserProfileSheet extends HookConsumerWidget {
                     ClipPath(
                       clipper: hasBadge ? _StatusNotch(isAgent) : null,
                       child: _ProfileAvatar(
+                        seed: pk ?? '',
                         avatarUrl: avatarUrl,
                         initial: initial,
                         isAgent: isAgent,
@@ -746,11 +748,15 @@ class UserProfileSheet extends HookConsumerWidget {
                                 parseAnimatedAvatarUrl(avatarUrl)?.posterUrl ??
                                 avatarUrl,
                             preferThumbnail: true,
-                            fallback: _AvatarFallback(initial: initial),
+                            fallback: _AvatarFallback(
+                              seed: pk ?? '',
+                              initial: initial,
+                            ),
                           ),
                         ),
                       ),
                       _ProfileAvatar(
+                        seed: pk ?? '',
                         avatarUrl: avatarUrl,
                         initial: initial,
                         isAgent: isAgent,
@@ -766,6 +772,7 @@ class UserProfileSheet extends HookConsumerWidget {
 }
 
 class _ProfileAvatar extends HookWidget {
+  final String seed;
   final String? avatarUrl;
   final String initial;
   final bool transparentFallback;
@@ -775,6 +782,7 @@ class _ProfileAvatar extends HookWidget {
   const _ProfileAvatar({
     this.onEnlarge,
     this.transparentFallback = false,
+    required this.seed,
     required this.avatarUrl,
     required this.initial,
     required this.isAgent,
@@ -814,7 +822,7 @@ class _ProfileAvatar extends HookWidget {
                 builder: (context, constraints) {
                   final fallback = transparentFallback
                       ? const SizedBox.shrink()
-                      : _AvatarFallback(initial: initial);
+                      : _AvatarFallback(seed: seed, initial: initial);
                   final avatar = isPlaying
                       ? ProgressiveAnimatedAvatar(
                           key: ValueKey(animatedAvatar.animationUrl),
@@ -846,24 +854,14 @@ class _ProfileAvatar extends HookWidget {
 }
 
 class _AvatarFallback extends StatelessWidget {
+  final String seed;
   final String initial;
 
-  const _AvatarFallback({required this.initial});
+  const _AvatarFallback({required this.seed, required this.initial});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: context.controlSurface,
-      alignment: Alignment.center,
-      child: Text(
-        initial,
-        style: context.textTheme.displayLarge?.copyWith(
-          color: context.colors.onPrimaryContainer,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AvatarInitial(seed: seed, initial: initial);
 }
 
 class _StatusNotch extends CustomClipper<Path> {

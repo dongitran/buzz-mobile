@@ -555,14 +555,7 @@ class _RowAvatar extends StatelessWidget {
       backgroundColor: InboxSelection.of(context)
           ? InboxSelection.detailFill(context)
           : context.controlSurface,
-      fallback: Text(
-        initial,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: context.colors.onPrimaryContainer,
-        ),
-      ),
+      fallback: AvatarInitial(seed: pubkey, initial: initial),
       isAgent: isAgent,
     );
   }

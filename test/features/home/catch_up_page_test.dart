@@ -1059,8 +1059,17 @@ void main() {
       );
       final name = find.descendant(of: top, matching: find.text('Honey'));
       expect(tester.widget<Text>(name).style?.fontWeight, FontWeight.w600);
-      expect(tester.widget<Text>(name).style?.fontSize, 26);
+      expect(tester.widget<Text>(name).style?.fontSize, 18);
       expect(tester.widget<Text>(heading).style?.fontWeight, FontWeight.w500);
+      // When, beside who.
+      final time = find.descendant(
+        of: top,
+        matching: find.byKey(const ValueKey('catch-up-card-time')),
+      );
+      expect(
+        tester.getTopLeft(time).dx,
+        greaterThan(tester.getTopRight(name).dx),
+      );
       final bounds = tester
           .getRect(heading)
           .expandToInclude(tester.getRect(name));
@@ -1070,7 +1079,7 @@ void main() {
       );
       expect(
         tester.getTopLeft(avatar) - cardBounds.topLeft,
-        const Offset(24, 24),
+        const Offset(16, 16),
       );
       expect(
         tester.getTopLeft(heading).dx,
@@ -1078,7 +1087,7 @@ void main() {
       );
       expect(tester.widget<Text>(name).maxLines, 1);
       expect(tester.widget<Text>(name).overflow, TextOverflow.ellipsis);
-      expect(tester.widget<Text>(heading).style?.fontSize, 16);
+      expect(tester.widget<Text>(heading).style?.fontSize, 14);
       final earlier = find.descendant(
         of: top,
         matching: find.text('Earlier DM message'),
@@ -1116,7 +1125,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
       expect(tester.getSize(name).height, greaterThan(normalHeight));
-      expect(tester.widget<Text>(name).style?.fontSize, 26);
+      expect(tester.widget<Text>(name).style?.fontSize, 18);
       expect(
         tester.renderObject<RenderParagraph>(name).didExceedMaxLines,
         isFalse,
@@ -1458,6 +1467,9 @@ void main() {
       final arrow = find.byKey(const ValueKey('home-expand-arrow'));
       final rotation = tester.widget<Transform>(arrow).transform.entry(0, 0);
       expect(rotation, inExclusiveRange(-1, 1));
+      // The growing card pushes the button down; scrolling takes no time.
+      await tester.ensureVisible(find.text('Show less'));
+      await tester.pump();
       await tester.tap(find.text('Show less'));
       await tester.pump();
       expect(cardElement.size!.height, closeTo(mid, .01));
@@ -1497,8 +1509,11 @@ void main() {
       expect(overshot, isTrue);
       expect(peakHeight, greaterThan(cardElement.size!.height));
       // A split pane or rotation can rewrap an already open card.
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
       final originalHeight = cardElement.size!.height;
-      await tester.binding.setSurfaceSize(const Size(290, 1200));
+      // Narrow enough for the lines to wrap with the app's own font too.
+      await tester.binding.setSurfaceSize(const Size(260, 1200));
       await tester.pumpAndSettle();
       expect(cardElement.size!.height, greaterThan(originalHeight));
       expect(find.text('Show less'), findsOneWidget);
@@ -1982,7 +1997,7 @@ void main() {
       );
       expect(
         first,
-        360,
+        308,
       ); // Compact single-line mention header and even padding.
       await tester.pumpAndSettle();
       expect(tester.getSize(card).height, first);
@@ -5625,12 +5640,12 @@ void main() {
       );
       expect(avatars, findsNWidgets(2));
       for (final avatar in avatars.evaluate()) {
-        expect(
-          tester.getSize(find.byElementPredicate((e) => e == avatar)),
-          Size.square(large ? 64 : 47),
+        final portrait = find.byElementPredicate((e) => e == avatar);
+        expect(tester.getSize(portrait), Size.square(large ? 64 : 47));
+        final initial = tester.widget<Text>(
+          find.descendant(of: portrait, matching: find.byType(Text)),
         );
-        final fallback = (avatar.widget as AvatarImage).fallback as Center;
-        expect((fallback.child as Text).textScaler, TextScaler.noScaling);
+        expect(initial.textScaler, TextScaler.noScaling);
       }
     });
   }

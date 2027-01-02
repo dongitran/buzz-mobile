@@ -434,14 +434,14 @@ class AppTheme {
         ),
       ),
 
-      // Tooltips: desktop uses rounded-md, primary bg
+      // Tooltips: desktop uses rounded-md, neutral and high in contrast.
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: scheme.primary,
+          color: scheme.inverseSurface,
           borderRadius: BorderRadius.circular(Radii.md),
         ),
         textStyle: textTheme.bodySmall?.copyWith(
-          color: scheme.onPrimary,
+          color: scheme.onInverseSurface,
           fontSize: 12,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

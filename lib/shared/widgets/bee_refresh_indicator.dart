@@ -402,7 +402,7 @@ class BeeRefreshIndicator extends HookConsumerWidget {
                               Positioned.fill(
                                 child: FlappingBee(
                                   width: _beeWidth,
-                                  color: context.colors.primary,
+                                  color: context.colors.onSurface,
                                   flapAmount: flapAmount,
                                   eyeProgress: showEyeEmoji
                                       ? 1

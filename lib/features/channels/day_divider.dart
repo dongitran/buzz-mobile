@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../shared/theme/theme.dart';
 
-/// In-flow date label. The active date gains a glass capsule when it sticks.
+/// In-flow date pill. The active date gains a glass capsule when it sticks.
 class DayDivider extends StatelessWidget {
   final String label;
   final int? dayTimestamp;
@@ -44,25 +44,27 @@ class DayDivider extends StatelessWidget {
                 constraints: BoxConstraints(
                   maxWidth: (constraints.maxWidth - Grid.xs * 2) * 0.6,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (dayTimestamp != null) ...[
-                      _CalendarDateTile(timestamp: dayTimestamp!),
-                      const SizedBox(width: Grid.xxs),
-                    ],
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: context.textTheme.labelSmall?.copyWith(
-                          color: context.colors.onSurfaceVariant.withValues(
-                            alpha: 0.72,
-                          ),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                // The shape the date takes again once it sticks to the top.
+                child: Container(
+                  key: dayTimestamp == null
+                      ? null
+                      : ValueKey('day-pill-$dayTimestamp'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Grid.twelve,
+                    vertical: Grid.half,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: context.colors.outlineVariant),
+                    borderRadius: BorderRadius.circular(Radii.full),
+                  ),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(width: Grid.xs),
@@ -97,53 +99,6 @@ class DayDivider extends StatelessWidget {
                       (scrollVisible?.value ?? true),
                 ),
               ),
-      ),
-    );
-  }
-}
-
-/// Decorative desktop calendar artwork; the adjacent label owns semantics.
-class _CalendarDateTile extends StatelessWidget {
-  const _CalendarDateTile({required this.timestamp});
-
-  final int timestamp;
-
-  @override
-  Widget build(BuildContext context) {
-    final day = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000).day;
-    return ExcludeSemantics(
-      child: Container(
-        key: ValueKey('day-calendar-$timestamp'),
-        width: Grid.gutter,
-        height: Grid.gutter,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(Radii.sm),
-          border: Border.all(color: context.colors.outlineVariant, width: 0.5),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(
-              height: Grid.gutter * 7 / 24,
-              width: double.infinity,
-              child: ColoredBox(color: Color(0xFFFF0000)),
-            ),
-            Expanded(
-              child: Center(
-                child: Text(
-                  '$day',
-                  textScaler: TextScaler.noScaling,
-                  style: const TextStyle(
-                    color: Color(0xFF111111),
-                    fontSize: Grid.gutter / 2,
-                    height: 1,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

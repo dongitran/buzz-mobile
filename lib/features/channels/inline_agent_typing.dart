@@ -13,6 +13,7 @@ import 'date_formatters.dart';
 import 'message_author_visibility.dart';
 import 'timeline_message.dart';
 import 'typing_avatar_cluster.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 /// Whether [entry] is typing where a further message would follow [above]:
 /// untagged, or tagged with the thread [above] is in.
@@ -224,14 +225,9 @@ class InlineAgentTyping extends ConsumerWidget {
           ref.watch(agentMentionPubkeysProvider(channelId)).contains(key) ||
           (profile?.isAgent ?? false),
       backgroundColor: context.controlSurface,
-      fallback: Text(
-        profile?.initial ?? key.substring(0, 1).toUpperCase(),
-        style: joined
-            ? context.textTheme.labelMedium?.copyWith(
-                color: context.colors.onPrimaryContainer,
-                fontWeight: FontWeight.w600,
-              )
-            : null,
+      fallback: AvatarInitial(
+        seed: key,
+        initial: profile?.initial ?? key.substring(0, 1).toUpperCase(),
       ),
     );
   }

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 // Buzz desktop design-system tokens: neutral surfaces/text and Radix status roles.
 // Source: buzz-app/src/shared/design-system/styles/tokens.css.
+// The accent is the mobile app's own: the cobalt of the default chat colour,
+// lightened in dark mode so that text in it stays readable on black.
 const lightColorScheme = ColorScheme(
   brightness: Brightness.light,
-  primary: Color(0xFF262626),
+  primary: Color(0xFF2B4FE0),
   onPrimary: Color(0xFFFFFFFF),
   primaryContainer: Color(0xFFF0F0F0),
   onPrimaryContainer: Color(0xFF0A0A0A),
@@ -27,7 +29,7 @@ const lightColorScheme = ColorScheme(
   outlineVariant: Color(0xFFE8E8E8),
   inverseSurface: Color(0xFF262626),
   onInverseSurface: Color(0xFFFFFFFF),
-  inversePrimary: Color(0xFFE5E5E5),
+  inversePrimary: Color(0xFF9DB1FF),
   shadow: Color(0xFF000000),
   scrim: Color(0xFF000000),
   surfaceContainerLowest: Color(0xFFFFFFFF),
@@ -40,7 +42,7 @@ const lightColorScheme = ColorScheme(
 
 const darkColorScheme = ColorScheme(
   brightness: Brightness.dark,
-  primary: Color(0xFFFFFFFF),
+  primary: Color(0xFF9DB1FF),
   onPrimary: Color(0xFF000000),
   primaryContainer: Color(0xFF282828),
   onPrimaryContainer: Color(0xFFFFFFFF),
@@ -63,7 +65,7 @@ const darkColorScheme = ColorScheme(
   outlineVariant: Color(0xFF1A1A1A),
   inverseSurface: Color(0xFFC7C7C7),
   onInverseSurface: Color(0xFF000000),
-  inversePrimary: Color(0xFF262626),
+  inversePrimary: Color(0xFF1E37A8),
   shadow: Color(0xFF000000),
   scrim: Color(0xFF000000),
   surfaceContainerLowest: Color(0xFF000000),

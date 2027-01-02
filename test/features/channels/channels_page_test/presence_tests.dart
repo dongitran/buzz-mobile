@@ -16,7 +16,7 @@ void presenceListTests(
     );
     await tester.pumpAndSettle();
     final avatar = find.byWidgetPredicate(
-      (widget) => widget is AvatarImage && widget.radius == 10,
+      (widget) => widget is AvatarImage && widget.radius == Grid.sm / 2,
     );
     final dots = find.byWidgetPredicate(
       (widget) =>

@@ -33,7 +33,7 @@ class BuzzSheetCloseButton extends StatelessWidget {
         width: buzzNavigationActionSize,
         height: buzzNavigationActionSize,
         controlSize: controlSize,
-        foregroundColor: context.colors.primary,
+        foregroundColor: context.colors.onSurface,
       );
     }
 
@@ -48,7 +48,7 @@ class BuzzSheetCloseButton extends StatelessWidget {
           padding: EdgeInsets.zero,
           side: context.navigationControlStroke,
           backgroundColor: context.colors.surfaceContainerHighest,
-          foregroundColor: context.colors.primary,
+          foregroundColor: context.colors.onSurface,
           shape: Theme.of(context).platform == TargetPlatform.android
               ? const CircleBorder()
               : RoundedRectangleBorder(

@@ -64,6 +64,7 @@ import '../../shared/read_state/read_state_provider.dart';
 import '../../shared/read_state/channel_read.dart';
 import '../../shared/community/community_provider.dart';
 import '../../shared/relay/relay_author_provider.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import '../../shared/widgets/covered_route_keyboard_insets.dart';
 
 import '../../shared/widgets/bottom_up_page_route.dart';

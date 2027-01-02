@@ -23,7 +23,7 @@ class SkeletonBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: _SkeletonMask.isActive(context)
                 ? Colors.white
-                : context.colors.primary.withValues(alpha: _skeletonOpacity),
+                : context.colors.onSurface.withValues(alpha: _skeletonOpacity),
             borderRadius: borderRadius ?? BorderRadius.circular(Radii.sm),
           ),
         ),

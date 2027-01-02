@@ -1,3 +1,4 @@
+import 'package:buzz/shared/theme/avatar_palette.dart';
 import 'package:buzz/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,34 @@ void main() {
     expect(dark.colorScheme.outline, const Color(0xFF1A1A1A));
   });
 
+  test('people keep their colour, and white initials read on every one', () {
+    for (final color in avatarPalette) {
+      expect(_contrast(color, Colors.white), greaterThanOrEqualTo(4.5));
+    }
+    final seeds = [for (var i = 0; i < 64; i++) i.toRadixString(16) * 32];
+    final colors = {for (final seed in seeds) avatarColorFor(seed)};
+    expect(colors.length, greaterThan(avatarPalette.length ~/ 2));
+    expect(avatarColorFor('ABC'), avatarColorFor('abc'));
+  });
+
   for (final brightness in Brightness.values) {
+    test('the accent reads as text and under text in $brightness', () {
+      final scheme = mobileAppearanceTheme(brightness, 'neutral').colorScheme;
+      expect(
+        _contrast(scheme.primary, scheme.surface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(scheme.primary, scheme.onPrimary),
+        greaterThanOrEqualTo(4.5),
+      );
+      // The action of a snackbar.
+      expect(
+        _contrast(scheme.inversePrimary, scheme.inverseSurface),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
     test('chat colors do not recolor controls in $brightness', () {
       final base = mobileAppearanceTheme(brightness, 'neutral');
       for (final accent in accentColors) {
@@ -24,11 +52,14 @@ void main() {
         expect(theme.colorScheme, base.colorScheme);
         final fill = theme.extension<ChatColors>()!.outgoing;
         final foreground = theme.extension<ChatColors>()!.foreground;
-        final a = fill.computeLuminance();
-        final b = foreground.computeLuminance();
-        final ratio = a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
-        expect(ratio, greaterThanOrEqualTo(4.5));
+        expect(_contrast(fill, foreground), greaterThanOrEqualTo(4.5));
       }
     });
   }
+}
+
+double _contrast(Color one, Color other) {
+  final a = one.computeLuminance();
+  final b = other.computeLuminance();
+  return a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
 }

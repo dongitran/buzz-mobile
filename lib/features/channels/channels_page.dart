@@ -133,6 +133,7 @@ import 'channels_provider.dart';
 import '../../shared/read_state/deferred_read_state_update.dart';
 import '../../shared/read_state/read_state_provider.dart';
 import '../../shared/read_state/read_state_time.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 part 'channels_page/body.dart';
 part 'channels_page/quick_filters.dart';
@@ -160,8 +161,8 @@ const double _kChannelRowVerticalPadding = Grid.inventoryRowInset;
 // of vertical padding around their quiet desktop-style label.
 const double _kSectionHeaderVerticalPadding = 0;
 
-/// Compact avatars remain on direct-message rows.
-const double _kDmAvatarSize = _kChannelIconSize;
+/// Larger than the leading column, so that an initial reads on a DM row.
+const double _kDmAvatarSize = Grid.sm;
 
 const double _kTopSectionProfileAvatarSize = 36.0;
 const double _kTopSectionBottomPadding = Grid.xxs;
@@ -613,6 +614,9 @@ class ChannelsPage extends HookConsumerWidget {
         ? null
         : ref.watch(communityIconPresentationProvider(communityRelay));
     final communityName = activeCommunity?.name.trim() ?? '';
+    // A phone's Messages has no heading, so its avatar is named instead.
+    final namesCommunity =
+        androidMessages && scrollingMessagesFilters && communityName.isNotEmpty;
     final topSectionGradient = context.appColors.topSectionGradient;
     final usesPinnedGradient = topSectionGradient != null;
     Future<void> openCreateAction(_QuickAction action) async {
@@ -891,14 +895,23 @@ class ChannelsPage extends HookConsumerWidget {
                     avatarKey: communityAvatarKey,
                     hidden: communityFlightActive.value,
                   ),
-            centerTitle: messages,
+            centerTitle: messages && !namesCommunity,
             titleStyle: headerTitleStyle,
 
             automaticallyImplyLeading: !messages,
-            title:
-                messages &&
-                    !scrollingMessagesFilters &&
-                    (!androidTitle || titleProgress == 1)
+            title: namesCommunity
+                ? Padding(
+                    padding: const EdgeInsets.only(left: Grid.xxs),
+                    child: Text(
+                      communityName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: headerTitleStyle,
+                    ),
+                  )
+                : messages &&
+                      !scrollingMessagesFilters &&
+                      (!androidTitle || titleProgress == 1)
                 ? Text('Messages', style: headerTitleStyle)
                 : null,
             collapsingTitle: androidTitle && titleProgress < 1

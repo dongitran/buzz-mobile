@@ -91,10 +91,14 @@ class _ChannelTile extends ConsumerWidget {
                   child: Row(
                     children: [
                       if (channel.isDm) ...[
+                        // Centred on the column and over its edges, so labels
+                        // and rows stay where channel rows have them.
                         SizedBox(
                           width: _kChannelLeadingWidth,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
+                          height: _kChannelIconSize,
+                          child: OverflowBox(
+                            maxWidth: _kDmAvatarSize,
+                            maxHeight: _kDmAvatarSize,
                             child: _DmAvatar(
                               channel: channel,
                               currentPubkey: currentPubkey,
@@ -189,8 +193,8 @@ class _ChannelTile extends ConsumerWidget {
                                   key: ValueKey(
                                     'channel-attention-dot-${channel.id}',
                                   ),
-                                  width: 6,
-                                  height: 6,
+                                  width: Grid.xxs,
+                                  height: Grid.xxs,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: context.colors.primary,
@@ -334,7 +338,7 @@ class _DmAvatar extends HookConsumerWidget {
         child: Text(
           '${visiblePubkeys.length}',
           style: context.textTheme.labelSmall?.copyWith(
-            fontSize: 9,
+            fontSize: 11,
             color: context.colors.onSurface,
             fontWeight: FontWeight.w600,
             height: 1,
@@ -379,13 +383,9 @@ class _DmAvatar extends HookConsumerWidget {
             radius: _kDmAvatarSize / 2,
             notificationSender: otherPubkey,
             backgroundColor: context.controlSurface,
-            fallback: Text(
-              initial,
-              style: context.textTheme.labelSmall?.copyWith(
-                fontSize: 9,
-                color: context.colors.onPrimaryContainer,
-                fontWeight: FontWeight.w600,
-              ),
+            fallback: AvatarInitial(
+              seed: otherPubkey ?? channel.id,
+              initial: initial,
             ),
             isAgent: profile?.isAgent == true,
           ),

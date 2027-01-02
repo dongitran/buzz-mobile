@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../theme/theme.dart';
 import '../widgets/avatar_image.dart';
+import '../widgets/avatar_initial.dart';
 import 'community_icon_provider.dart';
 
 /// The community icon shared by navigation and community loading surfaces.
@@ -36,15 +37,7 @@ class CommunityAvatar extends ConsumerWidget {
           dimension: size,
           child: AvatarImageContent(
             imageUrl: iconUrl,
-            fallback: Text(
-              initial,
-              textScaler: TextScaler.noScaling,
-              style: context.textTheme.labelMedium?.copyWith(
-                fontSize: size * 0.38,
-                color: context.colors.onPrimaryContainer,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            fallback: AvatarInitial(seed: relay ?? initial, initial: initial),
           ),
         ),
       ),

@@ -77,6 +77,7 @@ import '../../shared/custom_emoji/custom_emoji_render.dart';
 import '../../shared/emoji/emoji_data_provider.dart';
 import '../../shared/emoji/emoji_search.dart';
 import '../../shared/emoji/emoji_picker.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import 'message_content/markdown_link_mentions.dart';
 import 'mentions/mention_candidates.dart';
 import 'mentions/mention_candidates_provider.dart';

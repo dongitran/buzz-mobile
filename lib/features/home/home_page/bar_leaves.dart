@@ -143,6 +143,54 @@ class _HiddenUnderKeyboard extends StatelessWidget {
   }
 }
 
+/// Slides [child] down and away while [aside]. It stays mounted, so the bar
+/// comes back as it was, and gets no taps, focus or screen reader while away.
+class _StepsAside extends HookWidget {
+  const _StepsAside({required this.aside, required this.child});
+
+  final bool aside;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = reduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+    final controller = useAnimationController(
+      duration: duration,
+      initialValue: aside ? 0 : 1,
+    )..duration = duration;
+    useEffect(() {
+      if (duration == Duration.zero) {
+        controller.value = aside ? 0 : 1;
+      } else if (aside) {
+        controller.reverse();
+      } else {
+        controller.forward();
+      }
+      return null;
+    }, [aside]);
+    // Curved by hand: a CurvedAnimation would have to be kept and disposed.
+    final shown = Curves.easeOutCubic.transform(useAnimation(controller));
+    return Offstage(
+      offstage: aside && shown == 0,
+      child: IgnorePointer(
+        ignoring: aside,
+        child: ExcludeSemantics(
+          excluding: aside,
+          child: ExcludeFocus(
+            excluding: aside,
+            child: FractionalTranslation(
+              translation: Offset(0, 1 - shown),
+              child: Opacity(opacity: shown, child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A tab that keeps its conversation while another tab is shown. Hidden, it
 /// pauses and owns no toolbar controls or Back. Its pane holds the keyboard
 /// insets, so what happens in the shown tab costs it nothing.

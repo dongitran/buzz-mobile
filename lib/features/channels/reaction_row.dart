@@ -35,6 +35,7 @@ import '../../shared/emoji/recent_emoji_provider.dart';
 import 'message_long_press_region.dart';
 import '../../shared/relay/native_media_bytes.dart';
 import 'timeline_message.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 part 'reaction_row/native_reaction_details.dart';
 
@@ -954,6 +955,7 @@ class _ReactorTile extends StatelessWidget {
         ),
       ),
       leading: _ReactorAvatar(
+        pubkey: pubkey,
         radius: compact ? 18 : 20,
         avatarUrl: profile?.avatarUrl,
         initial:
@@ -984,12 +986,14 @@ class _ReactorTile extends StatelessWidget {
 }
 
 class _ReactorAvatar extends StatelessWidget {
+  final String pubkey;
   final String? avatarUrl;
   final String initial;
   final bool isAgent;
   final double radius;
 
   const _ReactorAvatar({
+    required this.pubkey,
     required this.avatarUrl,
     required this.initial,
     required this.isAgent,
@@ -1001,7 +1005,7 @@ class _ReactorAvatar extends StatelessWidget {
     return AvatarImage(
       imageUrl: avatarUrl,
       radius: radius,
-      fallback: Text(initial),
+      fallback: AvatarInitial(seed: pubkey, initial: initial),
       isAgent: isAgent,
     );
   }

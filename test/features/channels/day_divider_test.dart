@@ -5,36 +5,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('inline calendar shows local day before label, dark=$dark', (
+    testWidgets('a long date fits its pill at large text, dark=$dark', (
       tester,
     ) async {
-      final date = DateTime(2026, 10, 18, 12);
-      final timestamp = date.millisecondsSinceEpoch ~/ 1000;
       await tester.pumpWidget(
         MaterialApp(
           theme: dark ? AppTheme.dark() : AppTheme.light(),
           home: Scaffold(
             body: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-              child: SizedBox(
+              child: const SizedBox(
                 width: 320,
                 child: DayDivider(
                   label: 'October 18, 2026',
-                  dayTimestamp: timestamp,
+                  dayTimestamp: 1000,
                 ),
               ),
             ),
           ),
         ),
       );
-      final tile = find.byKey(ValueKey('day-calendar-$timestamp'));
+      final pill = find.byKey(const ValueKey('day-pill-1000'));
       expect(
-        find.descendant(of: tile, matching: find.text('18')),
+        find.descendant(of: pill, matching: find.text('October 18, 2026')),
         findsOneWidget,
-      );
-      expect(
-        tester.getRect(tile).right,
-        lessThan(tester.getRect(find.text('October 18, 2026')).left),
       );
       expect(find.byType(Divider), findsNWidgets(2));
       expect(tester.takeException(), isNull);
@@ -61,14 +55,11 @@ void main() {
       );
       final left = tester.getRect(find.byType(Divider).first);
       final right = tester.getRect(find.byType(Divider).last);
-      final icon = tester.getRect(
-        find.byKey(const ValueKey('day-calendar-1000')),
-      );
-      final text = tester.getRect(find.text(label));
+      final pill = tester.getRect(find.byKey(const ValueKey('day-pill-1000')));
       expect(left.left, closeTo(Grid.gutter, 0.01));
       expect(right.right, closeTo(390 - Grid.gutter, 0.01));
       expect(left.width, closeTo(right.width, 0.01));
-      expect((icon.left + text.right) / 2, closeTo(195, 0.01));
+      expect(pill.center.dx, closeTo(195, 0.01));
       expect(tester.takeException(), isNull);
     });
   }

@@ -538,17 +538,7 @@ class _UserAvatar extends StatelessWidget {
       radius: size / 2,
       notificationSender: pubkey,
       backgroundColor: context.controlSurface,
-      fallback: Text(
-        initial,
-        style:
-            (size > 28
-                    ? context.textTheme.labelMedium
-                    : context.textTheme.labelSmall)
-                ?.copyWith(
-                  color: context.colors.onPrimaryContainer,
-                  fontWeight: FontWeight.w600,
-                ),
-      ),
+      fallback: AvatarInitial(seed: pubkey, initial: initial),
       isAgent: isAgent,
     );
   }

@@ -18,6 +18,7 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_editor_options_scope.dart';
 import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import '../../shared/widgets/buzz_loading_indicator.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
@@ -496,11 +497,9 @@ class _ProfilePhotoEditor extends StatelessWidget {
           imageUrl: profile?.avatarUrl,
           radius: ProfileEditPage._avatarRadius,
           backgroundColor: context.controlSurface,
-          fallback: Text(
-            profile?.initial ?? '?',
-            style: context.textTheme.displaySmall?.copyWith(
-              color: context.colors.onPrimaryContainer,
-            ),
+          fallback: AvatarInitial(
+            seed: profile?.pubkey ?? '',
+            initial: profile?.initial ?? '?',
           ),
         ),
         const SizedBox(height: Grid.twelve),

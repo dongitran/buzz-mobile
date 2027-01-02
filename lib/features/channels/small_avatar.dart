@@ -4,6 +4,7 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_shape.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/profile/user_profile.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 /// 20px avatar used in thread summary rows and other compact lists.
 class SmallAvatar extends StatelessWidget {
@@ -42,14 +43,7 @@ class SmallAvatar extends StatelessWidget {
         imageUrl: avatarUrl,
         radius: (size - 2) / 2,
         backgroundColor: context.controlSurface,
-        fallback: Text(
-          initial,
-          style: TextStyle(
-            fontSize: size * 0.4,
-            fontWeight: FontWeight.w600,
-            color: context.colors.onPrimaryContainer,
-          ),
-        ),
+        fallback: AvatarInitial(seed: pubkey, initial: initial),
         isAgent: isAgent,
       ),
     );

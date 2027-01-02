@@ -8,6 +8,7 @@ import '../../../shared/theme/theme.dart';
 import '../../../shared/theme/buzz_icons.dart';
 import '../../../shared/widgets/app_list.dart';
 import '../../../shared/widgets/avatar_image.dart';
+import '../../../shared/widgets/avatar_initial.dart';
 import '../../../shared/widgets/sheet_action_section.dart';
 
 /// The grouped member-style assistant chooser shared by personal chat sheets.
@@ -64,8 +65,9 @@ class MeAssistantList extends ConsumerWidget {
                             radius: 20,
                             isAgent: true,
                             backgroundColor: context.controlSurface,
-                            fallback: Text(
-                              agent.displayName?.isNotEmpty == true
+                            fallback: AvatarInitial(
+                              seed: agent.pubkey,
+                              initial: agent.displayName?.isNotEmpty == true
                                   ? agent.displayName![0]
                                   : 'A',
                             ),

@@ -677,7 +677,7 @@ typedef _ReactionEntrance = ({
   List<TimelineReaction> previous,
   Object token,
 });
-const _messageBubbleCorners = BorderRadius.all(Radius.circular(Grid.sm));
+const _messageBubbleCorners = BorderRadius.all(Radius.circular(Radii.row));
 
 typedef _BubbleBuilder =
     Widget Function(
@@ -925,6 +925,14 @@ class _ChannelRecap extends StatelessWidget {
       overflow: enlarged ? TextOverflow.visible : TextOverflow.ellipsis,
     );
     final avatarSize = _cardMessageAvatarSize(context);
+    // Beside the title, or under it once larger text leaves no room there.
+    final time = Text(
+      relativeTime(item.at),
+      key: const ValueKey('catch-up-card-time'),
+      style: context.textTheme.bodySmall?.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
+    );
 
     final multipleAuthors = messages.map((e) => e.pubkey).toSet().length > 1;
     Widget bubble(
@@ -996,7 +1004,7 @@ class _ChannelRecap extends StatelessWidget {
                       : Grid.twelve,
                 ),
               if (title != null)
-                Flexible(
+                Expanded(
                   child: Semantics(
                     headingLevel: 3,
                     container: true,
@@ -1036,9 +1044,14 @@ class _ChannelRecap extends StatelessWidget {
                           ),
                   ),
                 ),
+              if (title != null && !enlarged) ...[
+                const SizedBox(width: Grid.xxs),
+                time,
+              ],
             ],
           ),
-          SizedBox(height: (sender == null ? Grid.xs : Grid.twelve) + Grid.xxs),
+          if (title != null && enlarged) time,
+          const SizedBox(height: Grid.twelve),
         ],
         if (openEarlier != null)
           Padding(
@@ -1088,7 +1101,7 @@ class _ChannelRecap extends StatelessWidget {
           ]
         else
           bubble(_recapEvent(item)),
-        if (footer != null) ...[const SizedBox(height: Grid.sm), footer!],
+        if (footer != null) ...[const SizedBox(height: Grid.twelve), footer!],
       ],
     );
   }

@@ -24,6 +24,7 @@ import 'channel.dart';
 import 'channel_identity_names_provider.dart';
 import 'channel_management_provider.dart';
 import 'owned_agent_removal.dart';
+import '../../shared/widgets/avatar_initial.dart';
 
 part 'members_sheet/member_section.dart';
 
@@ -297,6 +298,7 @@ class _MemberTile extends ConsumerWidget {
 
     return ListTile(
       leading: _MemberAvatar(
+        pubkey: member.pubkey,
         avatarUrl: profile?.avatarUrl,
         initial: initial,
         isAgent: isAgent,
@@ -558,11 +560,13 @@ class _RoleSelector extends StatelessWidget {
 }
 
 class _MemberAvatar extends StatelessWidget {
+  final String pubkey;
   final String? avatarUrl;
   final String initial;
   final bool isAgent;
 
   const _MemberAvatar({
+    required this.pubkey,
     required this.avatarUrl,
     required this.initial,
     required this.isAgent,
@@ -573,7 +577,7 @@ class _MemberAvatar extends StatelessWidget {
     return AvatarImage(
       imageUrl: avatarUrl,
       radius: 20,
-      fallback: Text(initial),
+      fallback: AvatarInitial(seed: pubkey, initial: initial),
       isAgent: isAgent,
     );
   }

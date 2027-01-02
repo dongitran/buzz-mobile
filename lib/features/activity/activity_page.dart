@@ -90,6 +90,7 @@ import 'inbox_local_state_provider.dart';
 import 'inbox_read_state.dart';
 import '../../shared/read_state/observed_unread_event.dart';
 import 'reminders_provider.dart' hide ReminderTarget;
+import '../../shared/widgets/avatar_initial.dart';
 
 part 'activity_page/header_actions.dart';
 part 'activity_page/sections.dart';

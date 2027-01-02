@@ -23,6 +23,7 @@ import '../channels/message_content.dart';
 import '../channels/message_mention_pill.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/profile/user_profile.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import '../profile/user_profile_sheet.dart';
 import 'forum_models.dart';
 import 'forum_provider.dart';
@@ -756,14 +757,7 @@ class _Avatar extends StatelessWidget {
       notificationSender: pubkey,
       radius: radius,
       backgroundColor: context.controlSurface,
-      fallback: Text(
-        initial,
-        style: TextStyle(
-          fontSize: radius * 0.75,
-          fontWeight: FontWeight.w600,
-          color: context.colors.onPrimaryContainer,
-        ),
-      ),
+      fallback: AvatarInitial(seed: pubkey, initial: initial),
       isAgent: isAgent,
     );
   }

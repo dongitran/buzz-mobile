@@ -50,6 +50,7 @@ import '../profile/profile_provider.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/profile/user_profile.dart';
 import '../../shared/relay/thread_reference.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import 'recent_searches_provider.dart';
 import 'search_provider.dart';
 
@@ -796,7 +797,7 @@ class _PeopleSection extends ConsumerWidget {
               key: ValueKey('search-person-leading-${user.pubkey}'),
               imageUrl: user.avatarUrl,
               radius: 20,
-              fallback: Text(user.initial),
+              fallback: AvatarInitial(seed: user.pubkey, initial: user.initial),
               isAgent: user.isAgent,
             ),
             title: Text(

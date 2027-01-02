@@ -389,8 +389,15 @@ class _ProfileMenuData extends HookConsumerWidget {
     final auth = ref.watch(mediaGetAuthServiceProvider);
     final client = ref.watch(mediaHttpClientProvider);
     final diskCache = ref.watch(mediaDiskCacheProvider);
-    final background = context.colors.primaryContainer;
-    final foreground = context.colors.onPrimaryContainer;
+    // Without a picture, the initial sits on the person's own colour, as their
+    // messages show them.
+    final pictured = url != null && url.isNotEmpty;
+    final background = pictured || profile == null
+        ? context.colors.primaryContainer
+        : avatarColorFor(profile.pubkey);
+    final foreground = pictured || profile == null
+        ? context.colors.onPrimaryContainer
+        : Colors.white;
     final future = useMemoized(
       () => profile == null
           ? null

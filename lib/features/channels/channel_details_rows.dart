@@ -180,7 +180,7 @@ class _ChannelMemberPreviewRow extends StatelessWidget {
         imageUrl: avatarUrl,
         radius: size / 2,
         backgroundColor: context.controlSurface,
-        fallback: Text(initial),
+        fallback: AvatarInitial(seed: member.pubkey, initial: initial),
         isAgent: member.isBot,
       ),
       title: Text.rich(

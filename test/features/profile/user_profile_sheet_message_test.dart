@@ -66,7 +66,7 @@ void main() {
               find.descendant(of: glass, matching: find.byType(ColoredBox)),
             )
             .color,
-        darkColorScheme.primary,
+        Colors.white,
       );
       expect(tester.getCenter(find.text('Message')).dx, rect.center.dx);
       final label = tester.widget<Text>(find.text('Message'));

@@ -294,7 +294,8 @@ class FrostedAppBar extends StatelessWidget {
   /// Portraits floating above a DM title; empty for ordinary channel headers.
   final List<IosNavigationAction> nativeTitleAvatars;
 
-  /// A Flutter title that manages its own portraits above the label.
+  /// A Flutter title that draws its own portraits, which the row then lines
+  /// up with.
   final bool stackedTitle;
   final double? nativeTitleMaxWidth;
   final Color? nativeTitlePresenceColor;
@@ -901,7 +902,7 @@ class FrostedAppBar extends StatelessWidget {
         automaticallyImplyLeading &&
         canPop &&
         Theme.of(context).platform == TargetPlatform.iOS;
-    final effectiveIconColor = iconColor ?? context.colors.primary;
+    final effectiveIconColor = iconColor ?? context.colors.onSurface;
 
     final effectiveLeading =
         leading ??

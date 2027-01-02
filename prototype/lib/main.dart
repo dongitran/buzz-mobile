@@ -10,11 +10,15 @@ import 'package:buzz/features/channels/bestie_transcription_draft.dart';
 import 'package:buzz/shared/community/community.dart';
 import 'package:buzz/shared/theme/theme_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:web/web.dart' as web;
 
 import 'demo_data.dart';
 import 'fake_relay.dart';
@@ -26,6 +30,24 @@ class _AllowedAge extends AgeSignalNotifier {
 
   @override
   Future<void> request() async {}
+}
+
+/// The frame of index.html draws a phone's status bar and gesture bar over the
+/// app, which runs edge to edge under them, so the app is told what they cover.
+class _PhoneBars extends StatelessWidget {
+  const _PhoneBars({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    const bars = EdgeInsets.only(top: 28, bottom: 16);
+    return MediaQuery(
+      data: media.copyWith(padding: bars, viewPadding: bars),
+      child: child,
+    );
+  }
 }
 
 /// The app keeps unsent dictations in files, which a browser does not have.
@@ -55,6 +77,20 @@ Future<void> _start() async {
   ui_web.browser.debugOperatingSystemOverride = ui_web.OperatingSystem.android;
   WidgetsFlutterBinding.ensureInitialized();
   await loadWebSqlite();
+  // The app shows its unread count on the icon through an Android plugin, which a browser does not have.
+  MethodChannel(
+    'app_badge_plus',
+    const StandardMethodCodec(),
+    webPluginRegistrar,
+  ).setMethodCallHandler((_) async => null);
+  // The mock client below would answer the request for version.json too, and the settings would show no version.
+  PackageInfo.setMockInitialValues(
+    appName: 'Solace Buzz',
+    packageName: 'xyz.goodjob.solacebuzz',
+    version: '0.0.0',
+    buildNumber: 'prototype',
+    buildSignature: '',
+  );
   SharedPreferences.setMockInitialValues({'inbox.optionsTip.v2': true});
   final prefs = await SharedPreferences.getInstance();
   final relay = FakeRelay(keys: demoKeys(1));
@@ -69,19 +105,21 @@ Future<void> _start() async {
     'buzz_communities': jsonEncode([community]),
     'buzz_active_community_id': community.id,
   });
-  runApp(
-    ProviderScope(
-      overrides: [
-        ...relay.overrides,
-        savedPrefsProvider.overrideWithValue(prefs),
-        ageSignalProvider.overrideWith(_AllowedAge.new),
-        bestieTranscriptStoreProvider.overrideWith(
-          (ref, scope) => _NoTranscripts(scope),
-        ),
-      ],
-      child: const App(),
-    ),
+  final app = ProviderScope(
+    overrides: [
+      ...relay.overrides,
+      savedPrefsProvider.overrideWithValue(prefs),
+      ageSignalProvider.overrideWith(_AllowedAge.new),
+      bestieTranscriptStoreProvider.overrideWith(
+        (ref, scope) => _NoTranscripts(scope),
+      ),
+    ],
+    child: const App(),
   );
+  // flutter_bootstrap.js marks the page when it shows the app in the frame.
+  final framed =
+      web.document.documentElement?.classList.contains('framed') ?? false;
+  runApp(framed ? _PhoneBars(child: app) : app);
   // A few new messages, some seconds after the app has subscribed.
   Timer.periodic(const Duration(seconds: 1), (timer) {
     if (relay.liveFilters.isEmpty) return;

@@ -11,9 +11,11 @@ import '../../shared/custom_emoji/custom_emoji.dart';
 import '../../shared/custom_emoji/custom_emoji_provider.dart';
 import '../../shared/custom_emoji/custom_emoji_render.dart';
 import '../../shared/theme/buzz_icons.dart';
+import '../../shared/profile/user_profile.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/anchored_popover_menu.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import '../../shared/widgets/progressive_animated_avatar.dart';
 import 'profile_provider.dart';
 import 'ios_presence_menu.dart';
@@ -26,7 +28,7 @@ class SettingsProfileHeader extends HookConsumerWidget {
 
   final bool openPresence;
 
-  static const _avatarSize = 128.0;
+  static const _avatarSize = 96.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,12 +81,12 @@ class SettingsProfileHeader extends HookConsumerWidget {
                       ? ProgressiveAnimatedAvatar(
                           key: ValueKey(animatedAvatar.animationUrl),
                           descriptor: animatedAvatar,
-                          fallback: _AvatarFallback(initial: profile?.initial),
+                          fallback: _AvatarFallback(profile: profile),
                         )
                       : AvatarImageContent(
                           imageUrl: avatarUrl,
                           preferThumbnail: true,
-                          fallback: _AvatarFallback(initial: profile?.initial),
+                          fallback: _AvatarFallback(profile: profile),
                         ),
                 ),
               ),
@@ -148,21 +150,15 @@ class SettingsProfileHeader extends HookConsumerWidget {
 }
 
 class _AvatarFallback extends StatelessWidget {
-  const _AvatarFallback({required this.initial});
+  const _AvatarFallback({required this.profile});
 
-  final String? initial;
+  final UserProfile? profile;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        initial ?? '?',
-        style: context.textTheme.displaySmall?.copyWith(
-          color: context.colors.onPrimaryContainer,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AvatarInitial(
+    seed: profile?.pubkey ?? '',
+    initial: profile?.initial ?? '?',
+  );
 }
 
 class _PresencePill extends StatelessWidget {

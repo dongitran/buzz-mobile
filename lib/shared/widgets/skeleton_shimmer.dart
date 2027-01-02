@@ -17,8 +17,8 @@ class SkeletonShimmer extends HookWidget {
     // A hidden tab's skeleton holds still too.
     final enabled = this.enabled && Visibility.of(context);
     final colors = context.colors;
-    final baseColor = colors.primary.withValues(alpha: _skeletonOpacity);
-    final highlightColor = colors.primary.withValues(
+    final baseColor = colors.onSurface.withValues(alpha: _skeletonOpacity);
+    final highlightColor = colors.onSurface.withValues(
       alpha: _skeletonOpacity * _shimmerMinOpacity,
     );
 

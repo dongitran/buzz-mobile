@@ -2,7 +2,7 @@ part of 'channel_detail_page_test.dart';
 
 void threadTitleCapsuleTests() {
   testWidgets(
-    'Fold cover switches between passport pills and tall Pixel titles',
+    'Fold cover and tall phones both keep the title beside its portraits',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(400, 640);
@@ -37,10 +37,7 @@ void threadTitleCapsuleTests() {
         expectInline(key);
         tester.view.physicalSize = const Size(400, 866);
         await tester.pumpAndSettle();
-        final portrait = tester.getRect(find.byType(DmHeaderPortrait).first);
-        final title = tester.getRect(find.byKey(ValueKey(key)));
-        expect(portrait.bottom, lessThanOrEqualTo(title.top + 0.01));
-        expect(portrait.center.dx, closeTo(title.center.dx, 1));
+        expectInline(key);
         tester.view.physicalSize = const Size(400, 640);
         await tester.pumpAndSettle();
         expectInline(key);

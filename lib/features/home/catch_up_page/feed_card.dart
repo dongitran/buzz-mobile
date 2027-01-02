@@ -435,7 +435,7 @@ class _FeedCard extends HookConsumerWidget {
         },
       ),
     );
-    Widget senderAvatar(String author, {double size = 64}) {
+    Widget senderAvatar(String author, {double size = Grid.lg}) {
       return ExcludeSemantics(
         child: Consumer(
           builder: (context, ref, _) {
@@ -444,12 +444,9 @@ class _FeedCard extends HookConsumerWidget {
             );
             final isAgent = profile?.ownerPubkey != null;
             final descriptor = parseAnimatedAvatarUrl(profile?.avatarUrl);
-            final fallback = Center(
-              child: Text(
-                (profile?.label ?? shortPubkey(author)).characters.first,
-                textScaler: TextScaler.noScaling,
-                style: _recapSpacing.copyWith(fontSize: size * .4),
-              ),
+            final fallback = AvatarInitial(
+              seed: author,
+              initial: (profile?.label ?? shortPubkey(author)).characters.first,
             );
             final poster = descriptor?.posterUrl ?? profile?.avatarUrl;
             if (usesInsetAgentArtwork(poster) || descriptor != null) {
@@ -536,7 +533,7 @@ class _FeedCard extends HookConsumerWidget {
       // Fill the swipe area even when a short preview has no footer.
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(Grid.sm),
+        padding: const EdgeInsets.all(Grid.xs),
         child: _ChannelRecap(
           messages: messages,
           expansion: expansion,
@@ -629,7 +626,7 @@ class _FeedCard extends HookConsumerWidget {
             elevation: 0,
             color: cardColor,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(40),
+              borderRadius: BorderRadius.circular(Radii.dialog),
               side: isSelected == true
                   ? BorderSide(
                       color: MediaQuery.highContrastOf(context)

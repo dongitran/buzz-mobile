@@ -781,12 +781,9 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                                 userCache[user.pubkey]?.avatarUrl,
                             radius: 20,
                             backgroundColor: context.controlSurface,
-                            fallback: Text(
-                              user.initial,
-                              style: context.textTheme.labelLarge?.copyWith(
-                                color: context.colors.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            fallback: AvatarInitial(
+                              seed: user.pubkey,
+                              initial: user.initial,
                             ),
                             isAgent: user.isAgent,
                           ),

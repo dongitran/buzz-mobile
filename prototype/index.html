@@ -17,6 +17,85 @@
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <style>
+    #phone,
+    #caption {
+      display: none;
+    }
+    .framed body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #e9eaee;
+      font: 13px/1.4 system-ui, sans-serif;
+      color: #5f6368;
+    }
+    .framed #phone {
+      display: block;
+      box-sizing: border-box;
+      width: 436px;
+      height: min(916px, calc(100vh - 64px));
+      padding: 12px;
+      border-radius: 48px;
+      background: #17181b;
+      box-shadow: 0 24px 60px #0003;
+      position: relative;
+    }
+    .framed #app {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 36px;
+      background: #fff;
+    }
+    /* Drawn over the app, which leaves them room. The difference from white keeps them readable on any colour. */
+    #statusbar,
+    #gesturebar {
+      display: none;
+      position: absolute;
+      color: #fff;
+      mix-blend-mode: difference;
+      pointer-events: none;
+    }
+    .framed #statusbar {
+      display: flex;
+      box-sizing: border-box;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      height: 28px;
+      padding: 2px 26px 0;
+      align-items: center;
+      justify-content: space-between;
+      font: 600 13px/1 system-ui, sans-serif;
+    }
+    .framed #gesturebar {
+      display: block;
+      bottom: 18px;
+      left: calc(50% - 54px);
+      width: 108px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+    .framed #caption {
+      display: block;
+    }
+    .framed #caption a {
+      color: inherit;
+    }
+    @media (prefers-color-scheme: dark) {
+      .framed body {
+        background: #202124;
+        color: #bdc1c6;
+      }
+      .framed #app {
+        background: #000;
+      }
+    }
     #loading {
       position: fixed;
       inset: 0;
@@ -35,6 +114,19 @@
   </style>
 </head>
 <body>
+  <div id="phone">
+    <div id="app"></div>
+    <div id="statusbar" aria-hidden="true">
+      <span>9:41</span>
+      <svg width="52" height="12" viewBox="0 0 52 12" fill="currentColor">
+        <path d="M0 9h2.6v3H0zM3.8 6h2.6v6H3.8zM7.6 3h2.6v9H7.6zM11.4 0H14v12h-2.6z"/>
+        <path d="M25 1.5c2.9 0 5.5 1.1 7.5 3L31 6a8.6 8.6 0 0 0-12 0l-1.5-1.5a10.7 10.7 0 0 1 7.5-3Zm0 4.2c1.7 0 3.3.7 4.4 1.8L25 12l-4.4-4.5A6.2 6.2 0 0 1 25 5.7Z"/>
+        <path d="M38 1h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Zm0 1.3c-1 0-1.7.7-1.7 1.7v4c0 1 .7 1.7 1.7 1.7h8c1 0 1.7-.7 1.7-1.7V4c0-1-.7-1.7-1.7-1.7Zm-.2 1.4h6.4v4.6h-6.4zM50 4.2c1 .3 1.6 1 1.6 1.8S51 7.5 50 7.8Z"/>
+      </svg>
+    </div>
+    <div id="gesturebar" aria-hidden="true"></div>
+  </div>
+  <p id="caption">Solace Buzz prototype, made-up people and messages. <a href="?layout=tablet">Tablet layout</a></p>
   <div id="loading" role="status" aria-label="Loading the prototype"><div></div></div>
   <script>
     addEventListener('flutter-first-frame', () => document.getElementById('loading').remove());

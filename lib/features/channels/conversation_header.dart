@@ -1,5 +1,3 @@
-import 'package:buzz/shared/widgets/android_foldable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -13,24 +11,16 @@ import '../../shared/theme/grid.dart';
 import '../../shared/widgets/dm_header_cluster.dart';
 import '../../shared/widgets/dm_header_portrait.dart';
 import '../../shared/widgets/ios_navigation_bar.dart';
-import '../../shared/widgets/profile_workspace.dart';
 import 'channel.dart';
 import 'channel_management_provider.dart';
 import 'dm_channel_labels.dart';
-
-bool usesPhoneConversationHeader(BuildContext context) {
-  if (defaultTargetPlatform != TargetPlatform.android) return false;
-  final size = ProfileWorkspace.windowSizeOf(context);
-  return size.width < 600 &&
-      size.height > size.width &&
-      !AndroidFoldable.compactOf(context);
-}
 
 const _phoneTitleHeight = 18.0;
 const phoneChatHeaderHeight = Grid.xxl + _phoneTitleHeight;
 const phoneThreadHeaderHeight = 96.0;
 
-/// Separate portraits keep the identity shape and animation of each member.
+/// Portraits stacked above the name, beside an open Duo's rail. Separate
+/// portraits keep the identity shape and animation of each member.
 class PhoneConversationHeader extends StatelessWidget {
   const PhoneConversationHeader({
     required this.avatars,
@@ -195,6 +185,7 @@ class _PhonePortraits extends StatelessWidget {
                 imageUrl: avatars[i].imageUrl,
                 isAgent: avatars[i].avatarIsAgent,
                 initial: avatars[i].avatarInitial ?? '?',
+                seed: avatars[i].avatarIdentity,
                 standalone: avatars.length == 1,
                 size: size,
               ),
@@ -224,6 +215,7 @@ Widget conversationHeaderPortrait(
             standalone: avatars.length == 1,
             isAgent: avatars[i].avatarIsAgent,
             initial: avatars[i].avatarInitial ?? '?',
+            seed: avatars[i].avatarIdentity,
           ),
         ),
       ),

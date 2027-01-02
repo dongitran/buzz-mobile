@@ -171,9 +171,11 @@ class _HuddleCardSummary extends HookConsumerWidget {
                           imageUrl: profiles[visible[index]]?.avatarUrl,
                           radius: 10,
                           backgroundColor: context.huddleCardControl,
-                          fallback: Text(
-                            name(visible[index]).characters.firstOrNull ?? '?',
-                            style: context.textTheme.labelSmall,
+                          fallback: AvatarInitial(
+                            seed: visible[index],
+                            initial:
+                                name(visible[index]).characters.firstOrNull ??
+                                '?',
                           ),
                         ),
                       ),

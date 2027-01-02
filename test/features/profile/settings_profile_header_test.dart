@@ -197,7 +197,7 @@ void main() {
     expect(find.text('$missingShortcode Focusing'), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const ValueKey('settings-profile-avatar'))),
-      const Size(128, 128),
+      const Size(96, 96),
     );
   });
 

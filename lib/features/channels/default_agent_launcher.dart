@@ -15,6 +15,7 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/agent_navigation_icon.dart';
 import '../../shared/widgets/navigation_button_surface.dart';
 import '../../shared/widgets/avatar_image.dart';
+import '../../shared/widgets/avatar_initial.dart';
 import '../../shared/widgets/preset_agent_avatar.dart';
 import '../../shared/widgets/buzz_callout.dart';
 import 'first_agent_callout.dart';
@@ -157,7 +158,10 @@ class DefaultAgentLauncher extends HookConsumerWidget {
                         radius: 18,
                         isAgent: true,
                         backgroundColor: context.controlSurface,
-                        fallback: Center(child: Text(profile?.initial ?? 'A')),
+                        fallback: AvatarInitial(
+                          seed: pubkey,
+                          initial: profile?.initial ?? 'A',
+                        ),
                       ),
               ),
             ),

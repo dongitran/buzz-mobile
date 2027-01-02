@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:buzz/app.dart';
 import 'package:buzz/features/activity/activity_provider.dart';
 import 'package:buzz/features/home/catch_up_page.dart';
+import 'package:buzz/features/home/messages_navigation_bar.dart';
 import 'package:buzz/shared/community/community.dart';
 import 'package:buzz/shared/community/community_provider.dart';
 import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
@@ -128,7 +129,14 @@ void main() {
       );
       final oldIds = {_channel};
       if (hidden) {
-        await app.openTab('Activity');
+        // The chat stays open on Messages while Activity is shown. A phone
+        // puts its tab bar away over a chat, so switch tabs on the bar itself,
+        // as the rail of an unfolded foldable would.
+        final bar = tester.widget<MessagesNavigationBar>(
+          find.byType(MessagesNavigationBar, skipOffstage: false),
+        );
+        bar.selectTab(bar.activityDestination);
+        await app.settle();
         final mention = app.teammatePosts(
           _channel,
           'Can you review this?',

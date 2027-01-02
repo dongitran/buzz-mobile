@@ -170,6 +170,7 @@ def main() -> None:
     make_fake_relay(root)
     fetch_sqlite(root)
     shutil.copy(source / "index.html", root / "web/index.html")
+    shutil.copy(source / "flutter_bootstrap.js", root / "web/flutter_bootstrap.js")
     print("prepare.py: the checkout builds for the web now")
 
 
