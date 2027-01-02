@@ -25,6 +25,10 @@ IMPORTS = {
     "'package:sqlite3/sqlite3.dart'": "'package:buzz/prototype/web/sqlite.dart'",
     "'package:buzz_secp256k1/buzz_secp256k1.dart'": "'package:buzz/prototype/web/secp256k1.dart'",
 }
+# The Android design leaves the web out, where the prototype would then show another app than the phone's.
+DESIGN = {
+    "!kIsWeb && defaultTargetPlatform == TargetPlatform.android": "defaultTargetPlatform == TargetPlatform.android",
+}
 TEXTS = {
     "Platform.isIOS": "false",
     "Platform.isAndroid": "false",
@@ -117,14 +121,15 @@ def copy_sources(source: pathlib.Path, root: pathlib.Path) -> None:
 
 def rewrite_app(root: pathlib.Path) -> None:
     own = root / "lib/prototype"
-    found = dict.fromkeys(IMPORTS, 0)
+    required = IMPORTS | DESIGN
+    found = dict.fromkeys(required, 0)
     for path in (root / "lib").rglob("*.dart"):
         if own in path.parents:
             continue
         before = after = path.read_text()
-        for old in IMPORTS:
+        for old in required:
             found[old] += after.count(old)
-        for old, new in (IMPORTS | TEXTS).items():
+        for old, new in (required | TEXTS).items():
             after = after.replace(old, new)
         # media_upload.dart starts a real isolate and is not reached by the prototype.
         if path.name != "media_upload.dart":
@@ -133,7 +138,7 @@ def rewrite_app(root: pathlib.Path) -> None:
             path.write_text(after)
     missing = [old for old, count in found.items() if count == 0]
     if missing:
-        fail(f"no file imports {', '.join(missing)} any more: update IMPORTS")
+        fail(f"no file has {', '.join(missing)} any more: update IMPORTS and DESIGN")
 
 
 def make_fake_relay(root: pathlib.Path) -> None:
