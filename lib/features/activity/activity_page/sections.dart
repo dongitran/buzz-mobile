@@ -105,6 +105,8 @@ class _ActivityHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // Not folded into the first row under it.
+    container: true,
     headingLevel: 2,
     child: Padding(
       padding: EdgeInsets.fromLTRB(
@@ -116,15 +118,11 @@ class _ActivityHeading extends StatelessWidget {
       child: Text(
         label,
         key: ValueKey('activity-section-$label'),
-        style:
-            (compact
-                    ? context.textTheme.titleMedium
-                    : context.textTheme.titleLarge)
-                ?.copyWith(
-                  color: context.colors.onSurface,
-                  fontWeight: compact ? FontWeight.w600 : FontWeight.w700,
-                  letterSpacing: -0.5,
-                ),
+        style: context.textTheme.titleMedium?.copyWith(
+          color: context.colors.onSurface,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.5,
+        ),
       ),
     ),
   );

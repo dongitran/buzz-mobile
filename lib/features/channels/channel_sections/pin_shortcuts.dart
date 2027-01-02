@@ -219,7 +219,7 @@ class _PinArtwork extends HookConsumerWidget {
                     color: switch (status) {
                       'online' => context.appColors.success,
                       'away' => context.appColors.warning,
-                      _ => context.colors.outline,
+                      _ => context.buzz.statusOffline,
                     },
                   ),
                 ),

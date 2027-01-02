@@ -52,14 +52,19 @@ class BuzzSheetHeader extends StatelessWidget {
                     ? Grid.xl
                     : buzzNavigationActionSize,
                 child: Center(
-                  child: Text(
-                    title,
-                    key: titleKey ?? const ValueKey('buzz-sheet-title'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                  // A heading of its own, not part of the first control.
+                  child: Semantics(
+                    container: true,
+                    headingLevel: 1,
+                    child: Text(
+                      title,
+                      key: titleKey ?? const ValueKey('buzz-sheet-title'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

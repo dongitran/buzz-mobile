@@ -145,9 +145,6 @@ extension _HomeControls on HomePage {
           icon: IosGlassNavigationIcon.more,
           materialIcon: BuzzIcons.ellipsis,
           semanticLabel: 'Inbox options',
-          androidBackgroundColor: lightHeaderFill(context) == null
-              ? context.buzz.surfacePopover
-              : null,
           onPressed: openOptions,
         );
     Widget searchButton() => NavigationIconButton(

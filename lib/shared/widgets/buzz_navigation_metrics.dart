@@ -27,7 +27,10 @@ const double androidNavigationActionSize = 48;
 /// with iOS's glyph size and surface.
 ButtonStyle androidNavigationButtonStyle(BuildContext context) =>
     IconButton.styleFrom(
-      backgroundColor: lightHeaderFill(context) ?? context.buzz.surfaceApp,
+      backgroundColor:
+          lightHeaderFill(context) ??
+          darkHeaderFill(context) ??
+          context.buzz.surfaceApp,
       foregroundColor: context.buzz.textNavigation,
       side: headerButtonStroke(context),
       shape: const CircleBorder(),

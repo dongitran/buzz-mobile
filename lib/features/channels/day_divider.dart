@@ -30,51 +30,56 @@ class DayDivider extends StatelessWidget {
             : const Duration(milliseconds: 120),
         curve: Curves.easeOutCubic,
         opacity: isSticky ? 0 : 1,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            children: [
-              Expanded(
-                child: Divider(
-                  color: context.colors.outlineVariant,
-                  thickness: 0.5,
-                ),
-              ),
-              const SizedBox(width: Grid.xs),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: (constraints.maxWidth - Grid.xs * 2) * 0.6,
-                ),
-                // The shape the date takes again once it sticks to the top.
-                child: Container(
-                  key: dayTimestamp == null
-                      ? null
-                      : ValueKey('day-pill-$dayTimestamp'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Grid.twelve,
-                    vertical: Grid.half,
+        // A heading of its own, not part of the first message under it.
+        child: Semantics(
+          container: true,
+          headingLevel: 2,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Expanded(
+                  child: Divider(
+                    color: context.colors.outlineVariant,
+                    thickness: 0.5,
                   ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: context.colors.outlineVariant),
-                    borderRadius: BorderRadius.circular(Radii.full),
+                ),
+                const SizedBox(width: Grid.xs),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: (constraints.maxWidth - Grid.xs * 2) * 0.6,
                   ),
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.labelMedium?.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
+                  // The shape the date takes again once it sticks to the top.
+                  child: Container(
+                    key: dayTimestamp == null
+                        ? null
+                        : ValueKey('day-pill-$dayTimestamp'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Grid.twelve,
+                      vertical: Grid.half,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: context.colors.outlineVariant),
+                      borderRadius: BorderRadius.circular(Radii.full),
+                    ),
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: Grid.xs),
-              Expanded(
-                child: Divider(
-                  color: context.colors.outlineVariant,
-                  thickness: 0.5,
+                const SizedBox(width: Grid.xs),
+                Expanded(
+                  child: Divider(
+                    color: context.colors.outlineVariant,
+                    thickness: 0.5,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

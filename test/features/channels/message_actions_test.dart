@@ -80,7 +80,8 @@ void main() {
       );
       expect(owner.properties.button, isTrue);
       expect(owner.properties.selected, isTrue);
-      expect(owner.properties.label, isNotEmpty);
+      // The glyph, which a screen reader names, not ":+1:".
+      expect(owner.properties.label, '👍');
       expect(owner.properties.onTap, isNotNull);
       expect(find.bySemanticsLabel('Add reaction'), findsOneWidget);
       await tester.tap(emoji);

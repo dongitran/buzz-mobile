@@ -359,6 +359,8 @@ class ReactionRow extends HookWidget {
           widthFactor: 1,
           alignment: Alignment.centerLeft,
           child: Semantics(
+            // Its own item, or the message takes its tap over.
+            container: true,
             button: true,
             label:
                 'View $count ${count == 1 ? 'reaction' : 'reactions'}'
@@ -577,6 +579,11 @@ class _ReactionPill extends HookConsumerWidget {
     }, [reacted, messageId, reaction.emoji]);
 
     return Semantics(
+      // A lone chip must not become the whole message's double tap, which
+      // would toggle it unasked.
+      container: true,
+      button: true,
+      selected: reacted,
       onLongPress: onLongPress,
       child: RawGestureDetector(
         gestures: {
@@ -638,6 +645,7 @@ class _AddReactionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       label: 'Add reaction',
       child: GestureDetector(

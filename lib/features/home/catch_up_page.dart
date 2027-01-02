@@ -76,6 +76,7 @@ import '../channels/date_formatters.dart';
 import '../../shared/widgets/message_author_meta.dart';
 import '../../shared/profile/user_profile.dart';
 import '../../shared/relay/relay.dart';
+import '../../shared/community/community_header_title.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/read_state/read_state_format.dart';
 import '../../shared/read_state/read_state_provider.dart';
@@ -389,7 +390,7 @@ class CatchUpPage extends HookConsumerWidget {
     final tail = trailingGap == null
         ? null
         : SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: Grid.half),
+            padding: const EdgeInsets.symmetric(horizontal: Grid.xxs),
             sliver: SliverToBoxAdapter(
               child: _ClosingSwipe(
                 height: trailingGap.height,
@@ -458,18 +459,18 @@ class CatchUpPage extends HookConsumerWidget {
       );
     }
 
-    // Each card already contributes Grid.half below its painted edge.
+    // Each card already contributes Grid.xxs below its painted edge.
     final feedBottomPadding = tabBarTopInset == null
         ? 190.0
-        : tabBarTopInset! + Grid.xs - Grid.half;
+        : tabBarTopInset! + Grid.xs - Grid.xxs;
     final content = Padding(
-      padding: EdgeInsets.fromLTRB(Grid.half, 0, Grid.half, feedBottomPadding),
+      padding: EdgeInsets.fromLTRB(Grid.xxs, 0, Grid.xxs, feedBottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final height in [312.0, 344.0])
             Padding(
-              padding: const EdgeInsets.only(bottom: Grid.half),
+              padding: const EdgeInsets.only(bottom: Grid.xxs),
               child: Card(
                 margin: EdgeInsets.zero,
                 color: colors.card,
@@ -599,18 +600,7 @@ class CatchUpPage extends HookConsumerWidget {
               communityActions.isEmpty ||
               communityName.isEmpty
           ? null
-          : Padding(
-              padding: const EdgeInsets.only(left: Grid.xxs),
-              child: Text(
-                communityName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.textTheme.titleMedium?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+          : CommunityHeaderTitle(communityName),
       actions: [
         if (pushed && communityActions.isNotEmpty) communityMenu,
         for (final action in headerActions)
@@ -848,7 +838,7 @@ class CatchUpPage extends HookConsumerWidget {
             );
           } else if (ordered.isNotEmpty) {
             firstCard = Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Grid.half),
+              padding: const EdgeInsets.symmetric(horizontal: Grid.xxs),
               child: slot(ordered.first),
             );
           } else {
@@ -888,7 +878,7 @@ class CatchUpPage extends HookConsumerWidget {
       ),
       if (ordered.length > 1)
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: Grid.half),
+          padding: const EdgeInsets.symmetric(horizontal: Grid.xxs),
           sliver: _HeldFeedPosition(
             rowAt: (index) => ordered.elementAtOrNull(index + 1),
             sliver: SliverList.builder(

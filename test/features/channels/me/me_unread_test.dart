@@ -190,9 +190,10 @@ void main() {
           tester.widget<Text>(find.text('solo')).style?.color,
           dark ? const Color(0xFFFFFFFF) : const Color(0xFF262626),
         );
+        // A heading stays quieter than the unread rows under it.
         expect(
           tester.widget<Text>(find.text('Project')).style?.color,
-          Theme.of(tester.element(find.text('Project'))).colorScheme.onSurface,
+          navigationMetadataForeground(tester.element(find.text('Project'))),
         );
         expect(find.bySemanticsLabel('Project, unread'), findsNothing);
         typing.show([const TypingEntry(pubkey: 'human', expiresAtMs: 999999)]);

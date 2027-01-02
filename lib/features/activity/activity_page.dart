@@ -1,6 +1,7 @@
 import 'package:buzz/shared/relay/buzz_v1/activity_api.dart' show ReadIntent;
 import 'package:buzz/shared/relay/buzz_v1/activity_provider.dart'
     show BuzzV1ActivitySwitch, buzzV1ActivityProvider;
+import '../../shared/community/community_header_title.dart';
 import '../../shared/widgets/magnetic_stack.dart';
 import 'package:buzz/shared/widgets/expressive_list.dart';
 import 'package:buzz/shared/widgets/feedback_snackbar.dart';
@@ -1083,6 +1084,13 @@ class ActivityPage extends HookConsumerWidget {
         nativeLargeTitleWithActions: ios,
         horizontalInset: Grid.gutter,
         leading: leading,
+        // On a phone, the community is named beside its menu, as on Updates.
+        title:
+            leading != null &&
+                !stickyDates &&
+                defaultTargetPlatform == TargetPlatform.android
+            ? const ActiveCommunityTitle()
+            : null,
         actions: actions,
       );
       if (stickyDates) {

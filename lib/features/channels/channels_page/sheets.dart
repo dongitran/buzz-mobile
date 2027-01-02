@@ -286,7 +286,7 @@ class _CreateChannelFieldLabel extends StatelessWidget {
             TextSpan(
               text: '  Optional',
               style: context.textTheme.labelSmall?.copyWith(
-                color: context.colors.onSurfaceVariant.withValues(alpha: 0.6),
+                color: context.colors.onSurfaceVariant,
                 fontWeight: FontWeight.w400,
               ),
             ),

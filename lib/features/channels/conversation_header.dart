@@ -223,6 +223,22 @@ Widget conversationHeaderPortrait(
   ),
 );
 
+/// A room's mark in a one-row header, where a person's portrait would be. Four
+/// member portraits that small read as noise; the channel list shows this mark.
+Widget conversationHeaderRoomMark(Channel channel) => ExcludeSemantics(
+  child: SizedBox(
+    key: const ValueKey('channel-header-mark'),
+    // A portrait's height, but only the glyph's width, so that the name
+    // follows its mark closely.
+    width: Grid.sm,
+    height: 36,
+    child: Icon(
+      channel.visibility == 'private' ? BuzzIcons.lock : BuzzIcons.hash,
+      size: Grid.inventoryIconSize,
+    ),
+  ),
+);
+
 @visibleForTesting
 VoidCallback? debugOnSelectHeaderPortraits;
 

@@ -260,36 +260,58 @@ void main() {
           networkImages: (_) => throw StateError('Unexpected network image'),
         );
         expect(png, isNotNull);
-        final codec = await ui.instantiateImageCodec(png!);
-        final frame = await codec.getNextFrame();
-        final pixels = (await frame.image.toByteData())!;
-        var minX = 72;
-        var minY = 72;
-        var maxX = -1;
-        var maxY = -1;
-        for (var y = 0; y < 72; y++) {
-          for (var x = 0; x < 72; x++) {
-            final index = (y * 72 + x) * 4;
-            if (pixels.getUint8(index) +
-                    pixels.getUint8(index + 1) +
-                    pixels.getUint8(index + 2) <
-                48) {
-              continue;
-            }
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-        frame.image.dispose();
-        codec.dispose();
-        expect(maxX, greaterThan(minX));
-        expect((minX + maxX + 1) / 2, closeTo(36, 0.5));
-        expect((minY + maxY + 1) / 2, closeTo(36, 0.5));
+        final center = await _paintedCenter(png!, 72);
+        expect(center.dx, closeTo(36, 0.5));
+        expect(center.dy, closeTo(36, 0.5));
       });
     });
   }
+
+  testWidgets('centers the initial in a larger native avatar', (tester) async {
+    await tester.runAsync(() async {
+      final png = await nativeAvatarImage(
+        url: null,
+        initial: 'K',
+        dimension: 96,
+        background: Colors.black,
+        foreground: Colors.white,
+        networkImages: (_) => throw StateError('Unexpected network image'),
+      );
+      final center = await _paintedCenter(png!, 96);
+      expect(center.dx, closeTo(48, 0.5));
+      expect(center.dy, closeTo(48, 0.5));
+    });
+  });
+}
+
+/// The middle of whatever is painted on the black [png] of [side] pixels.
+Future<Offset> _paintedCenter(Uint8List png, int side) async {
+  final codec = await ui.instantiateImageCodec(png);
+  final frame = await codec.getNextFrame();
+  final pixels = (await frame.image.toByteData())!;
+  var minX = side;
+  var minY = side;
+  var maxX = -1;
+  var maxY = -1;
+  for (var y = 0; y < side; y++) {
+    for (var x = 0; x < side; x++) {
+      final index = (y * side + x) * 4;
+      if (pixels.getUint8(index) +
+              pixels.getUint8(index + 1) +
+              pixels.getUint8(index + 2) <
+          48) {
+        continue;
+      }
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  frame.image.dispose();
+  codec.dispose();
+  expect(maxX, greaterThan(minX));
+  return Offset((minX + maxX + 1) / 2, (minY + maxY + 1) / 2);
 }
 
 class _RecordingImage extends MemoryImage {

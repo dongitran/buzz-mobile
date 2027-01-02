@@ -1098,7 +1098,7 @@ void main() {
       lessThanOrEqualTo(390),
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-  testWidgets('Solo and channel headers show bounded roster portraits', (
+  testWidgets('Solo headers show roster portraits, channels their mark', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 800);
@@ -1130,7 +1130,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final header = find.byKey(const ValueKey('dm-header-avatar'));
+        final header = find.byKey(
+          ValueKey(personalChat ? 'dm-header-avatar' : 'channel-header-mark'),
+        );
         expect(header, findsOneWidget);
         final portraits = tester
             .widgetList<DmHeaderPortrait>(
@@ -1142,21 +1144,20 @@ void main() {
             .toList();
         expect(
           portraits.length,
-          personalChat
-              ? (count == 1 ? 1 : (count - 1).clamp(0, 4))
-              : count.clamp(0, 4),
+          personalChat ? (count == 1 ? 1 : (count - 1).clamp(0, 4)) : 0,
         );
-        expect(
-          portraits.every((portrait) => portrait.isAgent),
-          personalChat && count != 1,
-        );
+        if (personalChat) {
+          expect(portraits.every((portrait) => portrait.isAgent), count != 1);
+        } else {
+          expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
+        }
         expect(
           find.byKey(const ValueKey('channel-header-member-count')),
           findsNothing,
         );
         final name = find.byKey(const ValueKey('channel-header-name'));
         expect(name, findsOneWidget);
-        // One row: the portraits, then the name.
+        // One row: the portraits or the mark, then the name.
         expect(
           tester.getRect(header).right,
           lessThan(tester.getTopLeft(name).dx),
@@ -5424,93 +5425,124 @@ void main() {
       expect(readState.markedContexts, {'msg:$threadIdRoot': 1000});
     });
 
-    testWidgets('the thread header names its channel and opens it on tap', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(400, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final root = _textMsg(
-        id: threadIdRoot,
-        pubkey: 'alice',
-        content: 'Thread root',
-        createdAt: 1000,
-      );
+    for (final dm in [false, true]) {
+      testWidgets('the thread header names its conversation and opens it on tap '
+          '(dm: $dm)', (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final root = _textMsg(
+          id: threadIdRoot,
+          pubkey: 'alice',
+          content: 'Thread root',
+          createdAt: 1000,
+        );
 
-      var agents = <String>{};
-      await tester.pumpWidget(
-        _buildTestable(
-          messages: [root],
-          members: [
-            ChannelMember(
-              pubkey: 'bob',
-              role: 'member',
-              joinedAt: DateTime(2025),
+        var agents = <String>{};
+        final name = dm ? 'Bob' : 'general';
+        await tester.pumpWidget(
+          _buildTestable(
+            messages: [root],
+            channel: dm
+                ? Channel(
+                    id: _channelId,
+                    name: 'DM',
+                    channelType: 'dm',
+                    visibility: 'private',
+                    description: '',
+                    createdBy: 'self',
+                    createdAt: DateTime(2025),
+                    memberCount: 2,
+                    participants: const ['Self', 'Bob'],
+                    participantPubkeys: const ['self', 'bob'],
+                    isMember: true,
+                  )
+                : null,
+            users: const {
+              'bob': UserProfile(pubkey: 'bob', displayName: 'Bob'),
+            },
+            members: [
+              ChannelMember(
+                pubkey: 'bob',
+                role: 'member',
+                joinedAt: DateTime(2025),
+              ),
+            ],
+            extraOverrides: [
+              knownAgentPubkeysProvider.overrideWith((_) => agents),
+            ],
+            threadReplies: const {threadIdRoot: []},
+            home: ThreadDetailPage(
+              threadHead: formatTimeline([root]).single,
+              allMessages: formatTimeline([root]),
+              channelId: _channelId,
+              currentPubkey: 'self',
+              isMember: true,
+              isArchived: false,
             ),
-          ],
-          extraOverrides: [
-            knownAgentPubkeysProvider.overrideWith((_) => agents),
-          ],
-          threadReplies: const {threadIdRoot: []},
-          home: ThreadDetailPage(
-            threadHead: formatTimeline([root]).single,
-            allMessages: formatTimeline([root]),
-            channelId: _channelId,
-            currentPubkey: 'self',
-            isMember: true,
-            isArchived: false,
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final title = find.byKey(const ValueKey('thread-app-bar-title'));
-      final channelName = find.byKey(const ValueKey('thread-app-bar-channel'));
-      expect(tester.widget<Text>(title).data, 'Thread');
-      expect(tester.widget<Text>(channelName).data, 'general');
-      expect(
-        tester.getTopLeft(channelName).dy,
-        greaterThan(tester.getTopLeft(title).dy),
-      );
+        final title = find.byKey(const ValueKey('thread-app-bar-title'));
+        final channelName = find.byKey(
+          const ValueKey('thread-app-bar-channel'),
+        );
+        expect(tester.widget<Text>(title).data, 'Thread');
+        expect(tester.widget<Text>(channelName).data, name);
+        expect(
+          tester.getTopLeft(channelName).dy,
+          greaterThan(tester.getTopLeft(title).dy),
+        );
 
-      // The title opens the conversation and says which; the channel name
-      // under it stays visual only.
-      final button = find.byKey(const ValueKey('thread-app-bar-title-button'));
-      final semantics = tester.ensureSemantics();
-      final node = tester.getSemantics(button);
-      expect(node.label, 'Thread, open general');
-      final data = node.getSemanticsData();
-      expect(data.flagsCollection.isButton, isTrue);
-      expect(data.hasAction(ui.SemanticsAction.tap), isTrue);
-      expect(find.bySemanticsLabel('general'), findsNothing);
-      semantics.dispose();
+        // The title opens the conversation and says which; the channel name
+        // under it stays visual only.
+        final button = find.byKey(
+          const ValueKey('thread-app-bar-title-button'),
+        );
+        final semantics = tester.ensureSemantics();
+        final node = tester.getSemantics(button);
+        expect(node.label, 'Thread, open $name');
+        final data = node.getSemanticsData();
+        expect(data.flagsCollection.isButton, isTrue);
+        expect(data.hasAction(ui.SemanticsAction.tap), isTrue);
+        expect(find.bySemanticsLabel(name), findsNothing);
+        semantics.dispose();
 
-      // Directory updates affect only the portraits whose identities changed.
-      final container = ProviderScope.containerOf(tester.element(title));
-      final portrait = find.descendant(
-        of: find.byKey(const ValueKey('dm-header-avatar')),
-        matching: find.byType(DmHeaderPortrait),
-      );
-      final original = tester.widget<DmHeaderPortrait>(portrait);
-      expect(original.isAgent, isFalse);
-      final list = find.byKey(const ValueKey('thread-message-list'));
-      final originalList = tester.widget(list);
-      agents = {'unrelated'};
-      container.invalidate(knownAgentPubkeysProvider);
-      await tester.pumpAndSettle();
-      expect(tester.widget(portrait), same(original));
-      expect(tester.widget(list), same(originalList));
-      agents = {'unrelated', 'bob'};
-      container.invalidate(knownAgentPubkeysProvider);
-      await tester.pumpAndSettle();
-      expect(tester.widget<DmHeaderPortrait>(portrait).isAgent, isTrue);
-      expect(tester.widget(list), same(originalList));
+        // Directory updates affect only the portraits whose identities changed.
+        // A channel's title carries its mark instead.
+        final container = ProviderScope.containerOf(tester.element(title));
+        final portrait = find.descendant(
+          of: find.byKey(const ValueKey('dm-header-avatar')),
+          matching: find.byType(DmHeaderPortrait),
+        );
+        expect(
+          find.byKey(const ValueKey('channel-header-mark')),
+          dm ? findsNothing : findsOneWidget,
+        );
+        final original = dm ? tester.widget<DmHeaderPortrait>(portrait) : null;
+        if (original != null) expect(original.isAgent, isFalse);
+        final list = find.byKey(const ValueKey('thread-message-list'));
+        final originalList = tester.widget(list);
+        agents = {'unrelated'};
+        container.invalidate(knownAgentPubkeysProvider);
+        await tester.pumpAndSettle();
+        if (original != null) expect(tester.widget(portrait), same(original));
+        expect(tester.widget(list), same(originalList));
+        agents = {'unrelated', 'bob'};
+        container.invalidate(knownAgentPubkeysProvider);
+        await tester.pumpAndSettle();
+        if (dm) {
+          expect(tester.widget<DmHeaderPortrait>(portrait).isAgent, isTrue);
+        }
+        expect(tester.widget(list), same(originalList));
 
-      await tester.tap(channelName);
-      await tester.pumpAndSettle();
+        await tester.tap(channelName);
+        await tester.pumpAndSettle();
 
-      expect(find.byType(ChannelDetailPage), findsOneWidget);
-    });
+        expect(find.byType(ChannelDetailPage), findsOneWidget);
+      });
+    }
 
     testWidgets('the thread header keeps slack under its two lines', (
       tester,
@@ -5546,9 +5578,9 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(channelName, scale <= 1.3 ? findsOneWidget : findsNothing);
         final avatar = tester.getRect(
-          find.byKey(const ValueKey('dm-header-avatar')),
+          find.byKey(const ValueKey('channel-header-mark')),
         );
-        // Portraits beside the two lines, in one row of the header.
+        // The mark beside the two lines, in one row of the header.
         expect(avatar.right, lessThan(tester.getTopLeft(title).dx));
         if (scale <= 1.3) {
           expect(
@@ -6705,6 +6737,7 @@ void main() {
         _buildTestable(
           messages: const [],
           users: {
+            'self': const UserProfile(pubkey: 'self', displayName: 'Alex'),
             carol: const UserProfile(pubkey: carol, displayName: 'Carol'),
           },
           members: [
@@ -6810,7 +6843,8 @@ void main() {
         find.descendant(of: selfRow, matching: find.textContaining('You')),
         findsOneWidget,
       );
-      expect(_previewRowAvatarInitial(tester, 'self'), 'Y');
+      // The viewer's own initial, not one from "You".
+      expect(_previewRowAvatarInitial(tester, 'self'), 'A');
 
       await Scrollable.ensureVisible(tester.element(seeAllRow), alignment: 0.5);
       await tester.pumpAndSettle();
@@ -9913,7 +9947,7 @@ void main() {
       for (final avatar in find.byType(SmallAvatar).evaluate()) {
         expect(
           tester.getSize(find.byWidget(avatar.widget)),
-          const Size.square(20),
+          const Size.square(Grid.sm),
         );
       }
       final pill = find.byKey(const ValueKey('thread-summary-$threadIdRoot'));
@@ -12747,6 +12781,97 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'a short conversation opened at a message rests on the composer',
+      (tester) async {
+        final messages = [
+          for (var i = 0; i < 3; i++)
+            _textMsg(
+              id: 'msg$i',
+              pubkey: 'alice',
+              content: 'Message $i',
+              createdAt: 1000 + i,
+            ),
+        ];
+        Future<Rect> newest({String? target}) async {
+          await tester.pumpWidget(
+            _buildTestable(
+              messages: messages,
+              initialMessageId: target,
+              users: const {
+                'alice': UserProfile(pubkey: 'alice', displayName: 'Alice'),
+              },
+            ),
+          );
+          await tester.pumpAndSettle();
+          final rect = tester.getRect(findRichText('Message 2'));
+          await tester.pumpWidget(const SizedBox());
+          return rect;
+        }
+
+        // Where the newest sits when the chat opens at nothing in particular.
+        final resting = await newest();
+        expect(await newest(target: 'msg2'), resting);
+        expect(await newest(target: 'msg0'), resting);
+      },
+    );
+
+    testWidgets('a screen reader reads a thread head before its replies', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final root = _textMsg(id: threadIdRoot, pubkey: 'alice', content: 'Head');
+      final reply = _textMsg(
+        id: threadIdA,
+        pubkey: 'alice',
+        content: 'Answer',
+        createdAt: 1001,
+        extraTags: const [
+          ['e', threadIdRoot, '', 'reply'],
+        ],
+      );
+      final timeline = formatTimeline([root, reply]);
+      await tester.pumpWidget(
+        _buildTestable(
+          messages: [root, reply],
+          threadReplies: {
+            threadIdRoot: [reply],
+          },
+          home: ThreadDetailPage(
+            threadHead: timeline.first,
+            allMessages: timeline,
+            channelId: _channelId,
+            currentPubkey: 'self',
+            isMember: true,
+            isArchived: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final labels = <String>[];
+      void read(SemanticsNode node) {
+        labels.add(node.getSemanticsData().label);
+        node
+            .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+            .forEach(read);
+      }
+
+      read(
+        tester
+            .binding
+            .renderViews
+            .first
+            .owner!
+            .semanticsOwner!
+            .rootSemanticsNode!,
+      );
+      final head = labels.indexWhere((label) => label.contains('Head'));
+      final answer = labels.indexWhere((label) => label.contains('Answer'));
+      expect(head, isNot(-1));
+      expect(answer, greaterThan(head));
+      semantics.dispose();
+    });
 
     testWidgets('preserves an initial message deep-link position', (
       tester,
@@ -22769,15 +22894,9 @@ void main() {
           final button = find.byKey(
             const ValueKey('channel-header-settings-trigger'),
           );
-          final avatar = find.byKey(const ValueKey('dm-header-avatar'));
+          final avatar = find.byKey(const ValueKey('channel-header-mark'));
           final name = find.byKey(const ValueKey('channel-header-name'));
-          expect(
-            find.descendant(
-              of: avatar,
-              matching: find.byType(DmHeaderPortrait),
-            ),
-            findsNWidgets(4),
-          );
+          expect(avatar, findsOneWidget);
           for (final width in [320.0, 412.0, 480.0]) {
             tester.view.physicalSize = Size(width, 800);
             await tester.pumpAndSettle();
@@ -22858,7 +22977,9 @@ void main() {
           find.byKey(ValueKey('$prefix-header-text-stack')),
         );
         final avatar = tester.getRect(
-          find.byKey(const ValueKey('dm-header-avatar')),
+          find.byKey(
+            ValueKey(isDm ? 'dm-header-avatar' : 'channel-header-mark'),
+          ),
         );
         expect(
           avatar.right,
@@ -22919,7 +23040,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('dm-header-avatar')));
+      await tester.tap(find.byKey(const ValueKey('channel-header-mark')));
       await tester.pumpAndSettle();
 
       // One ellipsized paragraph: no fetched media, no block past 3 lines.
@@ -22957,7 +23078,7 @@ void main() {
     });
 
     testWidgets(
-      'shows a tappable channel name and portraits without a member subtitle',
+      'shows a tappable channel name and mark without a member subtitle',
       (tester) async {
         await tester.pumpWidget(
           _buildTestable(
@@ -22976,11 +23097,14 @@ void main() {
 
         expect(find.text('general'), findsOneWidget);
         expect(find.text('5 members'), findsNothing);
-        expect(find.byKey(const ValueKey('dm-header-avatar')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('channel-header-mark')),
+          findsOneWidget,
+        );
         expect(find.byTooltip('View members'), findsNothing);
         expect(find.byTooltip('Channel actions'), findsNothing);
 
-        await tester.tap(find.byKey(const ValueKey('dm-header-avatar')));
+        await tester.tap(find.byKey(const ValueKey('channel-header-mark')));
         await tester.pumpAndSettle();
 
         expect(find.text('Channel settings'), findsNothing);
@@ -23082,7 +23206,7 @@ void main() {
     );
 
     testWidgets(
-      'Android private channel title announces privacy without a lock',
+      'Android private channel title marks privacy once, as its mark',
       (tester) async {
         final privateChannel = Channel(
           id: _channelId,
@@ -23102,7 +23226,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('secret'), findsOneWidget);
-        expect(find.byIcon(BuzzIcons.lock), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('channel-header-mark')),
+            matching: find.byIcon(BuzzIcons.lock),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byIcon(BuzzIcons.lock), findsOneWidget);
         expect(
           find.bySemanticsLabel('secret, Private channel'),
           findsOneWidget,

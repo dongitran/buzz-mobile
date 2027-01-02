@@ -401,9 +401,10 @@ class UserProfileSheet extends HookConsumerWidget {
     ].where((part) => part.trim().isNotEmpty).join(' ');
     if (status.isEmpty) mentions(const {});
     final appTheme = Theme.of(context);
+    // Lifted off a dark avatar, not a black patch on it.
     final statusFill = appTheme.brightness == Brightness.light
         ? Colors.white
-        : appTheme.colorScheme.surface;
+        : appTheme.colorScheme.surfaceContainerHighest;
     Widget actionChip({
       required String label,
       required VoidCallback? onPressed,

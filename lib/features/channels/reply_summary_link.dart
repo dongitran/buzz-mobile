@@ -91,6 +91,9 @@ class ReplySummaryLink extends ConsumerWidget {
               right: mirrored ? Grid.twelve : 0,
             ),
             child: Semantics(
+              // Its own item, or a message with no tap of its own takes this
+              // one over.
+              container: true,
               button: true,
               label: 'View thread: $spoken',
               onTap: onTap,
@@ -204,14 +207,19 @@ class _AvatarStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: Grid.gutter + (pubkeys.length - 1) * Grid.twelve,
-    height: Grid.gutter,
+    width: Grid.sm + (pubkeys.length - 1) * Grid.xs,
+    height: Grid.sm,
     child: Stack(
       children: [
         for (var i = 0; i < pubkeys.length; i++)
           PositionedDirectional(
-            start: i * Grid.twelve,
-            child: SmallAvatar(pubkey: pubkeys[i], userCache: userCache),
+            start: i * Grid.xs,
+            child: SmallAvatar(
+              pubkey: pubkeys[i],
+              userCache: userCache,
+              // Large enough for an initial to read.
+              size: Grid.sm,
+            ),
           ),
       ],
     ),

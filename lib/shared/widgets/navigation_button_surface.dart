@@ -80,7 +80,10 @@ class NavigationButtonSurface extends StatelessWidget {
         return Material(
           // Desktop's quiet app gray, shared with the header controls.
           color:
-              backgroundColor ?? lightHeaderFill(context) ?? tokens.surfaceApp,
+              backgroundColor ??
+              lightHeaderFill(context) ??
+              darkHeaderFill(context) ??
+              tokens.surfaceApp,
           shape: shape,
           clipBehavior: Clip.antiAlias,
           child: child,

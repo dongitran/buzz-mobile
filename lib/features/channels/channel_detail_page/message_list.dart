@@ -454,6 +454,17 @@ class _MessageList extends HookConsumerWidget {
 
     bool mayFollowLatest() => followsLatest.value && !hasUserScrolled.value;
 
+    void restShortConversation() => _restShortConversation(
+      itemScrollController: itemScrollController,
+      positions: itemPositionsListener.itemPositions.value,
+      boundary: latestAlignment(),
+      onRest: () {
+        releaseInitialMessage();
+        followsLatest.value = true;
+        isAtLatest.value = true;
+      },
+    );
+
     final scrollToLatest = _useScrollToLatest(
       context,
       itemScrollController: itemScrollController,
@@ -498,6 +509,7 @@ class _MessageList extends HookConsumerWidget {
       } finally {
         isAutoScrolling.value = false;
       }
+      if (context.mounted) restShortConversation();
     }
 
     bool latestIsAtBoundary() {
@@ -790,6 +802,11 @@ class _MessageList extends HookConsumerWidget {
         isAtLatest.value = false;
         itemScrollController.jumpTo(index: initialTargetIndex, alignment: 0.35);
         markTargetPlaced();
+        _afterPositionsReport(() {
+          if (context.mounted && placement == initialMessagePlacement.value) {
+            restShortConversation();
+          }
+        });
       });
       return null;
     }, [target, initialTargetIndex]);

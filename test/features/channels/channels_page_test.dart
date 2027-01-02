@@ -2138,8 +2138,8 @@ void main() {
       matching: find.byWidgetPredicate(
         (widget) =>
             widget is Container &&
-            widget.constraints?.maxWidth == 8 &&
-            widget.constraints?.maxHeight == 8,
+            widget.constraints?.maxWidth == 10 &&
+            widget.constraints?.maxHeight == 10,
       ),
     );
     expect(dot, findsNothing);
@@ -6251,9 +6251,10 @@ void main() {
       const Color(0xFFFFFFFF),
     );
 
+    // A heading stays quieter than the unread rows under it.
     expect(
       tester.widget<Text>(find.text('Team')).style?.color,
-      Theme.of(tester.element(find.text('Team'))).colorScheme.onSurface,
+      navigationMetadataForeground(tester.element(find.text('Team'))),
     );
     final options = find.descendant(
       of: find.byTooltip('Team options'),

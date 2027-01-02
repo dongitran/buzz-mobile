@@ -208,6 +208,8 @@ class _PresencePill extends StatelessWidget {
 
     return Builder(
       builder: (buttonContext) => Semantics(
+        // Its own button, not the whole header's.
+        container: true,
         button: true,
         label: 'Presence: $label',
         child: SizedBox(
@@ -268,12 +270,15 @@ class _PresencePill extends StatelessWidget {
                       horizontal: Grid.xs,
                       vertical: Grid.xxs,
                     ),
-                    child: Text(
-                      label,
-                      key: const ValueKey('settings-presence-label'),
-                      style: filterChipTextStyle.copyWith(
-                        color: foregroundColor,
-                        fontWeight: FontWeight.w500,
+                    // Already said by the button's name.
+                    child: ExcludeSemantics(
+                      child: Text(
+                        label,
+                        key: const ValueKey('settings-presence-label'),
+                        style: filterChipTextStyle.copyWith(
+                          color: _presenceTextColor(context, foregroundColor),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ),
@@ -286,6 +291,12 @@ class _PresencePill extends StatelessWidget {
     );
   }
 }
+
+/// A status hue on its own tint falls short of 4.5:1 on light surfaces.
+Color _presenceTextColor(BuildContext context, Color status) =>
+    context.theme.brightness == Brightness.light
+    ? Color.alphaBlend(Colors.black.withValues(alpha: 0.2), status)
+    : status;
 
 String _presenceLabel(String presence) => switch (presence) {
   'online' => 'Online',

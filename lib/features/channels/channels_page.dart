@@ -134,6 +134,7 @@ import '../../shared/read_state/deferred_read_state_update.dart';
 import '../../shared/read_state/read_state_provider.dart';
 import '../../shared/read_state/read_state_time.dart';
 import '../../shared/widgets/avatar_initial.dart';
+import '../../shared/community/community_header_title.dart';
 
 part 'channels_page/body.dart';
 part 'channels_page/quick_filters.dart';
@@ -900,15 +901,7 @@ class ChannelsPage extends HookConsumerWidget {
 
             automaticallyImplyLeading: !messages,
             title: namesCommunity
-                ? Padding(
-                    padding: const EdgeInsets.only(left: Grid.xxs),
-                    child: Text(
-                      communityName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: headerTitleStyle,
-                    ),
-                  )
+                ? CommunityHeaderTitle(communityName)
                 : messages &&
                       !scrollingMessagesFilters &&
                       (!androidTitle || titleProgress == 1)

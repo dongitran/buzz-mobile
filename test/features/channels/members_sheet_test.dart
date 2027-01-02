@@ -27,8 +27,10 @@ import '../../helpers/fake_relay.dart';
 import 'owned_agent_evidence.dart';
 
 class _Cache extends UserCacheNotifier {
+  _Cache([this.profiles = const {}]);
+  final Map<String, UserProfile> profiles;
   @override
-  Map<String, UserProfile> build() => {};
+  Map<String, UserProfile> build() => profiles;
   @override
   Future<bool> preload(List<String> pubkeys) async => true;
 }
@@ -70,6 +72,7 @@ Future<void> _pump(
   VoidCallback? onNamesRead,
   Future<List<ChannelMember>> Function()? load,
   Future<void> Function()? ownerCheck,
+  Map<String, UserProfile> profiles = const {},
 }) async {
   final names = IdentityNameSources.empty.scope(
     members.map((m) => m.pubkey),
@@ -99,7 +102,7 @@ Future<void> _pump(
           'channel',
         ).overrideWith((ref) => load?.call() ?? Future.value(members)),
         channelIdentityNamesProvider('channel').overrideWith((ref) => names),
-        userCacheProvider.overrideWith(_Cache.new),
+        userCacheProvider.overrideWith(() => _Cache(profiles)),
         userStatusCacheProvider.overrideWith(_Statuses.new),
         workingBotPubkeysProvider('channel').overrideWith((ref) => working),
         identityArchivesProvider.overrideWith((ref) async => archived),
@@ -194,7 +197,23 @@ void main() {
     String? selected;
     final semantics = tester.ensureSemantics();
 
-    await _pump(tester, _roster(2, 1), onTap: (key) => selected = key);
+    await _pump(
+      tester,
+      _roster(2, 1),
+      onTap: (key) => selected = key,
+      profiles: {_key(0): UserProfile(pubkey: _key(0), displayName: 'Alex')},
+    );
+    // The viewer's avatar carries their own initial, not one from "You".
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('You'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.text('A'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('People · 2'), findsOneWidget);
     expect(find.text('Agents · 1'), findsOneWidget);
     final agentIndex = tester.widget<IndexedSemantics>(

@@ -192,6 +192,8 @@ class _MeChatDraft extends HookConsumerWidget {
       }
     }
 
+    // Nobody to talk to: say so, rather than take a message that cannot send.
+    final noAgents = directory.hasValue && choices.isEmpty && selected == null;
     final sheet = FrostedScaffold.usesConversationSheet(context);
     final gap = sheet ? Grid.xxs : 0.0;
     final bareAvatar = sheet && selected != null;
@@ -263,7 +265,11 @@ class _MeChatDraft extends HookConsumerWidget {
                           ? 'Your account or community changed. Return to Solo to start a chat.'
                           : pending.value?.initialMessage?.content ??
                                 pending.value?.name ??
-                                'What would you like to work on?',
+                                (noAgents
+                                    ? 'This community has no agents yet. Once '
+                                          'one is added, you can chat with it '
+                                          'here.'
+                                    : 'What would you like to work on?'),
                       textAlign: TextAlign.center,
                       style: context.textTheme.bodyMedium?.copyWith(
                         color: context.colors.onSurfaceVariant,
@@ -303,8 +309,8 @@ class _MeChatDraft extends HookConsumerWidget {
                   channelId: composerKey,
                   soloDestination: jsonEncode([selected, project.value]),
                   onFocusRestorerChanged: focusOnOpen,
-                  interactionLocked: workspace.busy,
-                  hintText: 'Message $name',
+                  interactionLocked: workspace.busy || noAgents,
+                  hintText: noAgents ? 'No agents yet' : 'Message $name',
                   draftMembers: [
                     ChannelMember(
                       pubkey: sync.pubkey,

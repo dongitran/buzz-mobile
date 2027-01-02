@@ -35,7 +35,8 @@ class _QuickReactionRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dataset = ref.watch(emojiDatasetOrEmptyProvider);
+    // Loaded while the sheet is up, so the full picker opens with it.
+    ref.watch(emojiDatasetOrEmptyProvider);
     final customEmoji = ref.watch(customEmojiListProvider);
     final emoji = quickReactionEmoji(
       ref.watch(recentEmojiProvider),
@@ -108,7 +109,9 @@ class _QuickReactionRow extends ConsumerWidget {
               key: ValueKey('quick-reaction-${emoji[index]}'),
               child: _QuickReactionCircle(
                 size: circleSize,
-                label: dataset.displayName(emoji[index]),
+                // A screen reader names the glyph itself; a custom emoji only
+                // has its shortcode.
+                label: emoji[index].replaceAll(':', ''),
                 selected: reactions.any(
                   (r) => r.emoji == emoji[index] && r.reactedByCurrentUser,
                 ),

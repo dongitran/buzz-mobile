@@ -154,3 +154,20 @@ class _DmHeading extends StatelessWidget {
     }
   }
 }
+
+/// The card's title; at large text its time sits [below] it, in line with it
+/// rather than under the portrait.
+class _CardTitleColumn extends StatelessWidget {
+  const _CardTitleColumn({required this.below, required this.child});
+
+  final Widget? below;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [child, ?below],
+    ),
+  );
+}

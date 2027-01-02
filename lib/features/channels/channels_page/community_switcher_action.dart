@@ -43,45 +43,49 @@ class _CommunityGridAction extends HookWidget {
     return SizedBox.square(
       key: Key('community-switcher-action-$id'),
       dimension: Grid.xl,
-      child: IconButton(
-        key: Key(
-          'community-switcher-${isEditing ? 'remove' : 'selection'}-$id',
-        ),
-        tooltip: isEditing ? 'Remove $name' : null,
-        padding: EdgeInsets.zero,
-        onPressed: isEditing ? onRemove : null,
-        icon: Opacity(
-          key: Key('community-switcher-action-opacity-$id'),
-          opacity: isActive ? 1 : t,
-          child: Transform.scale(
-            key: Key('community-switcher-action-scale-$id'),
-            scale: isActive ? 1 : lerpDouble(.9, 1, t)!,
-            child: Container(
-              key: Key('community-switcher-badge-$id'),
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isActive
-                    ? Color.lerp(
-                        context.appColors.success,
-                        context.colors.errorContainer,
-                        t,
-                      )
-                    : context.colors.errorContainer,
-                border: Border.all(color: context.colors.surface, width: 2),
-              ),
-              child: Center(
-                child: isActive && t > 0 && t < 1
-                    ? CustomPaint(
-                        size: Size.square(lerpDouble(14, 18, t)!),
-                        painter: _CommunityActionGlyphPainter(t, foreground),
-                      )
-                    : isActive && t == 0
-                    ? Icon(BuzzIcons.check, color: foreground, size: 14)
-                    : t > 0
-                    ? Icon(BuzzIcons.trash2, color: foreground, size: 18)
-                    : const SizedBox.shrink(),
+      // Only a button while editing; otherwise a mark, not an unnamed control.
+      child: ExcludeSemantics(
+        excluding: !isEditing,
+        child: IconButton(
+          key: Key(
+            'community-switcher-${isEditing ? 'remove' : 'selection'}-$id',
+          ),
+          tooltip: isEditing ? 'Remove $name' : null,
+          padding: EdgeInsets.zero,
+          onPressed: isEditing ? onRemove : null,
+          icon: Opacity(
+            key: Key('community-switcher-action-opacity-$id'),
+            opacity: isActive ? 1 : t,
+            child: Transform.scale(
+              key: Key('community-switcher-action-scale-$id'),
+              scale: isActive ? 1 : lerpDouble(.9, 1, t)!,
+              child: Container(
+                key: Key('community-switcher-badge-$id'),
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isActive
+                      ? Color.lerp(
+                          context.appColors.success,
+                          context.colors.errorContainer,
+                          t,
+                        )
+                      : context.colors.errorContainer,
+                  border: Border.all(color: context.colors.surface, width: 2),
+                ),
+                child: Center(
+                  child: isActive && t > 0 && t < 1
+                      ? CustomPaint(
+                          size: Size.square(lerpDouble(14, 18, t)!),
+                          painter: _CommunityActionGlyphPainter(t, foreground),
+                        )
+                      : isActive && t == 0
+                      ? Icon(BuzzIcons.check, color: foreground, size: 14)
+                      : t > 0
+                      ? Icon(BuzzIcons.trash2, color: foreground, size: 18)
+                      : const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

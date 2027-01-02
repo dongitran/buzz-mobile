@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'buzz_theme.dart';
 import 'grid.dart';
 import 'text_theme.dart';
 
@@ -157,8 +158,9 @@ const navigationSectionTextStyle = TextStyle(
   fontWeight: FontWeight.w500,
 );
 
+/// Muted, so that a heading does not read as one more unread row.
 TextStyle navigationBucketHeadingStyle(BuildContext context) =>
     navigationChatTitleTextStyle.copyWith(
       fontWeight: FontWeight.w600,
-      color: Theme.of(context).colorScheme.onSurface,
+      color: navigationMetadataForeground(context),
     );

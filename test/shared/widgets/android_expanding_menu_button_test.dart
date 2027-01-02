@@ -122,6 +122,66 @@ void main() {
     });
   }
 
+  testWidgets('the button is named for the menu it opens', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: Center(
+            child: AndroidExpandingMenuButton(
+              label: 'Community menu',
+              // As the community avatar, whose letter says nothing.
+              trigger: const Text('S'),
+              actions: const [],
+            ),
+          ),
+        ),
+      ),
+    );
+    final button = tester.getSemantics(find.byType(TextButton));
+    expect(button.label, 'Community menu');
+    expect(button.getSemanticsData().flagsCollection.isButton, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('menu rows show their whole label at large text', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: MenuSnapshotBoundary(
+          child: Scaffold(
+            body: Center(
+              child: AndroidExpandingMenuButton(
+                // As the community button, an icon rather than a written label.
+                trigger: const Icon(Icons.add),
+                actions: [
+                  (
+                    label: 'Switch community',
+                    symbol: 'arrow.left.arrow.right',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(AndroidExpandingMenuButton));
+    await tester.pumpAndSettle();
+    final label = tester.renderObject<RenderBox>(find.text('Switch community'));
+    expect(
+      label.size.height,
+      greaterThanOrEqualTo(label.getMaxIntrinsicHeight(label.size.width)),
+    );
+  });
+
   testWidgets('the menu opens over the whole app from a nested navigator', (
     tester,
   ) async {

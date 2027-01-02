@@ -394,14 +394,14 @@ class _DmAvatar extends HookConsumerWidget {
               right: -1,
               bottom: -1,
               child: Container(
-                width: 8,
-                height: 8,
+                width: 10,
+                height: 10,
                 decoration: BoxDecoration(
                   color: _presenceColor(context, presence),
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: context.theme.scaffoldBackgroundColor,
-                    width: 1.5,
+                    width: 2,
                   ),
                 ),
               ),
@@ -415,7 +415,7 @@ class _DmAvatar extends HookConsumerWidget {
     return switch (presence) {
       'online' => context.appColors.success,
       'away' => context.appColors.warning,
-      _ => context.colors.outline,
+      _ => context.buzz.statusOffline,
     };
   }
 }

@@ -533,7 +533,9 @@ class _FeedCard extends HookConsumerWidget {
       // Fill the swipe area even when a short preview has no footer.
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(Grid.xs),
+        // With the feed's Grid.xxs, the card's content starts on the page
+        // gutter.
+        padding: const EdgeInsets.all(Grid.twelve),
         child: _ChannelRecap(
           messages: messages,
           expansion: expansion,
@@ -596,11 +598,14 @@ class _FeedCard extends HookConsumerWidget {
     Widget frame(BuildContext context, bool? isSelected) => Semantics(
       container: true,
       explicitChildNodes: true,
+      // Named, so the card's own tap is not an unlabelled control.
+      button: true,
+      label: 'Open conversation',
       selected: isSelected,
       onTap: openCard,
       onTapHint: replyOnTap ? 'Reply' : null,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: Grid.half),
+        padding: const EdgeInsets.only(bottom: Grid.xxs),
         child: InboxReadSwipe(
           id: item.id,
           fadeOnRead: true,

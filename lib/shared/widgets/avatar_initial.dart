@@ -22,15 +22,18 @@ class AvatarInitial extends StatelessWidget {
           widthFactor: 0.6,
           heightFactor: 0.44,
           child: FittedBox(
-            child: Text(
-              initial.toUpperCase(),
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 32,
-                fontWeight: FontWeight.w600,
-                height: 1,
-                color: Colors.white,
+            // A picture, not a word: the name beside it is what to read.
+            child: ExcludeSemantics(
+              child: Text(
+                initial.toUpperCase(),
+                textScaler: TextScaler.noScaling,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 32,
+                  fontWeight: FontWeight.w600,
+                  height: 1,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),

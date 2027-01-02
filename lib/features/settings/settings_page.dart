@@ -403,9 +403,7 @@ class _VersionFooter extends StatelessWidget {
                 child: Text(
                   label,
                   style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colors.onSurfaceVariant.withValues(
-                      alpha: 0.6,
-                    ),
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ),

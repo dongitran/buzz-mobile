@@ -1,4 +1,5 @@
 import 'package:buzz/shared/widgets/navigation_backdrop.dart';
+import 'package:buzz/shared/theme/expressive.dart';
 import 'package:buzz/shared/theme/theme.dart';
 import 'package:buzz/shared/widgets/frosted_app_bar.dart';
 import 'package:buzz/shared/widgets/frosted_scaffold.dart';
@@ -47,6 +48,12 @@ void main() {
         expect(
           Theme.of(tester.element(find.text('New chat'))).colorScheme.surface,
           dark ? BuzzTokens.dark.surfacePopover : BuzzTokens.light.surfaceApp,
+        );
+        // Header buttons stand out from the band, in either theme.
+        final title = tester.element(find.text('New chat'));
+        expect(
+          darkHeaderFill(title),
+          dark ? BuzzTokens.dark.borderStandard : null,
         );
         expect(
           tester

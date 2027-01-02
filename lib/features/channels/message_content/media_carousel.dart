@@ -284,6 +284,7 @@ class _MessageImageCarousel extends HookConsumerWidget {
                             end: itemTrailingPaddings[index],
                           ),
                           child: Semantics(
+                            container: true,
                             button: true,
                             excludeSemantics: true,
                             label: 'Open ${item.semanticLabel}',

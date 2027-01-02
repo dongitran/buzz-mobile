@@ -74,23 +74,18 @@ FrostedAppBar _threadAppBar(
                 personalChat: channel.isSolo,
               );
               if (!stacked) {
-                return ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: conversationTitleMaxWidth(
-                      MediaQuery.sizeOf(context).width,
-                    ),
-                  ),
-                  child: _ThreadHeaderTitle(
-                    portrait: conversationHeaderPortrait(
-                      header.avatars,
-                      portraitKey: const ValueKey('dm-header-avatar'),
-                    ),
-                    subtitle: header.label,
-                    label: header.label.isEmpty
-                        ? 'Thread'
-                        : 'Thread, open ${header.label}',
-                    onTap: onTitlePressed,
-                  ),
+                return _ThreadHeaderTitle(
+                  portrait: channel.isDm || channel.isSolo
+                      ? conversationHeaderPortrait(
+                          header.avatars,
+                          portraitKey: const ValueKey('dm-header-avatar'),
+                        )
+                      : conversationHeaderRoomMark(channel),
+                  subtitle: header.label,
+                  label: header.label.isEmpty
+                      ? 'Thread'
+                      : 'Thread, open ${header.label}',
+                  onTap: onTitlePressed,
                 );
               }
               return PhoneConversationHeader(

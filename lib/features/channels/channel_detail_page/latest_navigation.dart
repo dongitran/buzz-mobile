@@ -87,3 +87,30 @@ void Function({String? targetMessageId, bool afterArrival}) _useScrollToLatest(
 
   return scrollToLatest;
 }
+
+/// Too few messages to fill the screen under a jump's target leave the newest
+/// floating above the composer: rest it there instead. [onRest] lets go of the
+/// target first.
+void _restShortConversation({
+  required ItemScrollController itemScrollController,
+  required Iterable<ItemPosition> positions,
+  required double boundary,
+  required VoidCallback onRest,
+}) {
+  final floats = positions.any(
+    (position) =>
+        position.index == 0 && position.itemLeadingEdge > boundary + 0.01,
+  );
+  if (!floats || !itemScrollController.isAttached) return;
+  onRest();
+  itemScrollController.jumpTo(index: 0);
+}
+
+/// Runs [check] once the list has reported where a jump landed. It reports at
+/// the end of the next frame, after callbacks registered before that frame.
+void _afterPositionsReport(VoidCallback check) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => check());
+    WidgetsBinding.instance.scheduleFrame();
+  });
+}

@@ -105,7 +105,9 @@ Future<Uint8List?> nativeAvatarImage({
     recorder.endRecording().dispose();
     return null;
   }
-  if (!rendered) _paintNativeAvatarText(canvas, initial, 32, foreground);
+  if (!rendered) {
+    _paintNativeAvatarText(canvas, initial, dimension, foreground);
+  }
   final picture = recorder.endRecording();
   final image = await picture.toImage(dimension.toInt(), dimension.toInt());
   picture.dispose();
@@ -177,19 +179,26 @@ Future<ImageInfo> _loadNativeAvatar(
 void _paintNativeAvatarText(
   Canvas canvas,
   String text,
-  double size,
+  double dimension,
   Color color,
 ) {
   final painter = TextPainter(
     text: TextSpan(
       text: text,
-      style: TextStyle(fontSize: size, color: color, height: 1),
+      // The letter AvatarInitial draws, in a picture of any size.
+      style: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: dimension * 32 / 72,
+        fontWeight: FontWeight.w600,
+        color: color,
+        height: 1,
+      ),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
   painter.paint(
     canvas,
-    Offset((72 - painter.width) / 2, (72 - painter.height) / 2),
+    Offset((dimension - painter.width) / 2, (dimension - painter.height) / 2),
   );
   painter.dispose();
 }

@@ -1137,6 +1137,19 @@ void main() {
         // discarded one leaves a fresh draft.
         expect(find.text('Retry'), resume ? findsOneWidget : findsNothing);
         expect(find.byType(ComposeBar), resume ? findsNothing : findsOneWidget);
+        // Without an agent the fresh draft says why and takes no message.
+        if (!resume) {
+          expect(
+            find.textContaining('This community has no agents yet.'),
+            findsOneWidget,
+          );
+          expect(
+            tester
+                .widget<ComposeBar>(find.byType(ComposeBar))
+                .interactionLocked,
+            isTrue,
+          );
+        }
         expect(
           find.text('Unfinished chat'),
           resume ? findsOneWidget : findsNothing,

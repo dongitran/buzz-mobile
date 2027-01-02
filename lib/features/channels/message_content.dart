@@ -557,12 +557,17 @@ class MessageContent extends HookConsumerWidget {
           ),
           imageBuilder: (context, maskedUrl, _, _) {
             final imageUrl = unmaskInlinePatterns(maskedUrl);
-            return _buildMedia(
-              context,
-              imageUrl,
-              imetaByUrl[imageUrl],
-              onReply: onMediaReply == null ? null : mediaReply,
-              onMore: onMediaMore == null ? null : mediaMore,
+            // Its own screen reader item: a message with no tap of its own
+            // takes a lone one over.
+            return Semantics(
+              container: true,
+              child: _buildMedia(
+                context,
+                imageUrl,
+                imetaByUrl[imageUrl],
+                onReply: onMediaReply == null ? null : mediaReply,
+                onMore: onMediaMore == null ? null : mediaMore,
+              ),
             );
           },
           textAlign: textAlign ?? (bubble ? TextAlign.start : null),
@@ -782,7 +787,9 @@ class MessageContent extends HookConsumerWidget {
     final baseStyle = fallbackStyle ?? link.style;
     if (imeta != null &&
         classifyMediaUrl(url, imeta: imeta) == MessageMediaKind.audio) {
-      return link.asWidgetSpan(_buildMedia(context, url, imeta));
+      return link.asWidgetSpan(
+        Semantics(container: true, child: _buildMedia(context, url, imeta)),
+      );
     }
     final uri = Uri.tryParse(url);
     final buzzLink = uri?.scheme == 'buzz'
@@ -944,25 +951,31 @@ class MessageContent extends HookConsumerWidget {
     );
     if (isCanonicalBuzzLabel && buzzLink is MessageDeepLink) {
       return link.asWidgetSpan(
-        _MessagePermalink(
-          key: ValueKey('buzz-message-link:$url'),
-          url: url,
-          link: buzzLink,
-          knownName: channelName(buzzLink.channelId),
-          style: authoredLinkStyle,
-          highlightColor: highlightColor,
-          onOpen: openLink,
-          onShowActions: showActions,
+        Semantics(
+          container: true,
+          child: _MessagePermalink(
+            key: ValueKey('buzz-message-link:$url'),
+            url: url,
+            link: buzzLink,
+            knownName: channelName(buzzLink.channelId),
+            style: authoredLinkStyle,
+            highlightColor: highlightColor,
+            onOpen: openLink,
+            onShowActions: showActions,
+          ),
         ),
       );
     }
     if (chip != null) {
       return link.asWidgetSpan(
-        _LinkLongPress(
-          url: url,
-          onOpen: canOpen ? () => unawaited(openLink()) : null,
-          highlightColor: highlightColor,
-          child: GestureDetector(onTap: openLink, child: chip),
+        Semantics(
+          container: true,
+          child: _LinkLongPress(
+            url: url,
+            onOpen: canOpen ? () => unawaited(openLink()) : null,
+            highlightColor: highlightColor,
+            child: GestureDetector(onTap: openLink, child: chip),
+          ),
         ),
       );
     }

@@ -264,17 +264,13 @@ class _MemberTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = isSelf
-        ? 'You'
-        : (profile?.displayName?.trim().isNotEmpty == true
-              ? profile!.displayName!.trim()
-              : member.labelFor(currentPubkey));
     final label = _watchContextualLabel(ref);
-    // Named members initial from their name; unnamed ones stay keyed to the
-    // hex public key so the compact-npub label doesn't render `N` for all.
-    final hasName = profile?.displayName?.trim().isNotEmpty == true;
-    final initial = isSelf || hasName
-        ? name[0].toUpperCase()
+    // Named members initial from their name, the viewer too rather than from
+    // "You"; unnamed ones stay keyed to the hex public key so the compact-npub
+    // label doesn't render `N` for all.
+    final ownName = profile?.displayName?.trim() ?? '';
+    final initial = ownName.isNotEmpty
+        ? ownName[0].toUpperCase()
         : (member.pubkey.isNotEmpty ? member.pubkey[0].toUpperCase() : '?');
     final isAgent = member.isBot || profile?.isAgent == true;
     final showManagementActions = canManage && !isSelf && !member.isOwner;

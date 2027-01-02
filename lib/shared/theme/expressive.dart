@@ -23,6 +23,15 @@ Color? lightHeaderFill(BuildContext context) =>
           context.buzz.affordanceSubtle
     : null;
 
+/// On a conversation's dark header band, buttons sit above the band: lighter
+/// than it, not holes in it.
+Color? darkHeaderFill(BuildContext context) =>
+    expressiveAndroid && Theme.of(context).brightness == Brightness.dark
+    ? context
+          .dependOnInheritedWidgetOfExactType<ConversationHeaderSurface>()
+          ?.darkButtonColor
+    : null;
+
 BorderSide headerButtonStroke(BuildContext context, {Color? fill}) {
   if (expressiveAndroid &&
       (fill != null ||
@@ -84,10 +93,18 @@ class ConversationHeaderSurface extends InheritedWidget {
   const ConversationHeaderSurface({
     super.key,
     required this.buttonColor,
+    this.darkButtonColor,
     required super.child,
   });
+
+  /// Fills the header buttons on a light theme.
   final Color buttonColor;
+
+  /// Fills them on a dark one, when the header is a band behind them.
+  final Color? darkButtonColor;
+
   @override
   bool updateShouldNotify(ConversationHeaderSurface oldWidget) =>
-      buttonColor != oldWidget.buttonColor;
+      buttonColor != oldWidget.buttonColor ||
+      darkButtonColor != oldWidget.darkButtonColor;
 }

@@ -429,9 +429,7 @@ class MePage extends HookConsumerWidget {
                 child: Text(
                   'No chats yet',
                   style: contentListBodyTextStyle.copyWith(
-                    color: context.colors.onSurfaceVariant.withValues(
-                      alpha: 0.65,
-                    ),
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ),

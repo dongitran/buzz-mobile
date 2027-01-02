@@ -1008,6 +1008,15 @@ void main() {
             .selected,
         isFalse,
       );
+      // One's own count stays readable on the selected chip's accent.
+      final ownCount = find.descendant(
+        of: find.byKey(const ValueKey('reaction-toggle-$_fire')),
+        matching: find.text('1'),
+      );
+      expect(
+        DefaultTextStyle.of(tester.element(ownCount)).style.color,
+        Theme.of(tester.element(ownCount)).colorScheme.onPrimary,
+      );
       await tester.tap(find.byKey(const ValueKey('reaction-toggle-$_fire')));
       await tester.pumpAndSettle();
       expect(toggles, 1);

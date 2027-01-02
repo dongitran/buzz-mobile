@@ -206,9 +206,12 @@ class _ComposerDockFrame extends HookWidget {
             alignment: Alignment.bottomCenter,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final restingInset = closedComposerExtraInset(
-                  constraints.maxWidth,
-                );
+                // The tab group the closed composer matches is not under an
+                // Android chat, so it lines up with the messages there.
+                final restingInset =
+                    defaultTargetPlatform == TargetPlatform.android
+                    ? Grid.gutter - composerHorizontalGutter
+                    : closedComposerExtraInset(constraints.maxWidth);
                 return AnimatedBuilder(
                   animation: Listenable.merge([
                     expansionAnimation,

@@ -423,9 +423,7 @@ class _ChannelSection extends StatelessWidget {
               child: Text(
                 emptyLabel,
                 style: contentListBodyTextStyle.copyWith(
-                  color: context.colors.onSurfaceVariant.withValues(
-                    alpha: 0.65,
-                  ),
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ),

@@ -276,7 +276,7 @@ class _ThreadMessageList extends HookWidget {
                 Opacity(
                   key: const ValueKey('thread-initial-viewport-gate'),
                   opacity: visible ? 1 : 0,
-                  child: IgnorePointer(
+                  child: _ReadAfterHead(
                     ignoring: !visible,
                     child: ScrollablePositionedList.builder(
                       key: const ValueKey('thread-message-list'),

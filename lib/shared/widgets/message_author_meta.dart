@@ -102,7 +102,14 @@ class MessageAuthorMeta extends StatelessWidget {
       style: resolvedNameStyle,
     );
     if (onAuthorTap != null) {
-      authorName = GestureDetector(onTap: onAuthorTap, child: authorName);
+      authorName = GestureDetector(
+        onTap: onAuthorTap,
+        // The avatar beside a run of messages is the profile button. A tap
+        // action here folds into the message, whose double tap would then
+        // open a profile.
+        excludeFromSemantics: true,
+        child: authorName,
+      );
     }
 
     return LayoutBuilder(

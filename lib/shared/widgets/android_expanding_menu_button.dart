@@ -120,6 +120,8 @@ class AndroidExpandingMenuButton extends HookWidget {
           child: Builder(
             builder: (buttonContext) => Tooltip(
               message: label,
+              // The button carries the name itself, below.
+              excludeFromSemantics: true,
               child: TextButton(
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
@@ -190,11 +192,16 @@ class AndroidExpandingMenuButton extends HookWidget {
                     if (openRoute.value == route) openRoute.value = null;
                   }
                 },
-                child: SizedBox(
-                  width: width,
-                  height: height,
-                  child: Center(
-                    child: _TriggerIcons(child: trigger ?? const _NewLabel()),
+                child: Semantics(
+                  // Named for what it opens, not for its icon or avatar letter.
+                  label: label,
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    width: width,
+                    height: height,
+                    child: Center(
+                      child: _TriggerIcons(child: trigger ?? const _NewLabel()),
+                    ),
                   ),
                 ),
               ),
@@ -374,6 +381,23 @@ class _CreateMenuRoute extends PopupRoute<int> {
     );
   }
 
+  /// Tall enough for the longest label, which wraps at large text sizes.
+  double _rowHeight(BuildContext context, MediaQueryData media, double width) {
+    // The row's padding, icon and gap sit beside the label.
+    final labelWidth = width - 2 * Grid.gutter - 22 - Grid.sm;
+    var height = math.max(48.0, media.textScaler.scale(20) + Grid.sm);
+    for (final action in actions) {
+      final painter = TextPainter(
+        text: TextSpan(text: action.label, style: context.textTheme.bodyMedium),
+        textDirection: Directionality.of(context),
+        textScaler: media.textScaler,
+      )..layout(maxWidth: math.max(0, labelWidth));
+      height = math.max(height, painter.height + Grid.xs);
+      painter.dispose();
+    }
+    return height;
+  }
+
   @override
   Widget buildPage(
     BuildContext context,
@@ -383,10 +407,10 @@ class _CreateMenuRoute extends PopupRoute<int> {
     if (fabMenu) return _fabActions(context, animation);
     final media = MediaQuery.of(context);
     final width = math.min(
-      expansionBounds?.width ?? 240.0,
+      expansionBounds?.width ?? 240 * media.textScaler.scale(16) / 16,
       media.size.width - media.padding.horizontal - Grid.lg,
     );
-    final rowHeight = math.max(48.0, media.textScaler.scale(20) + Grid.sm);
+    final rowHeight = _rowHeight(context, media, width);
     final sectionHeight = media.textScaler.scale(12) + Grid.sm;
     final height = math.min(
       actions.length * rowHeight +

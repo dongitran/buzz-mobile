@@ -343,6 +343,7 @@ class _MessageImageStack extends HookConsumerWidget {
               alignment: alignment,
               child: MessageLongPressTarget(
                 child: Semantics(
+                  container: true,
                   button: true,
                   liveRegion: true,
                   label: items.single.semanticLabel,
@@ -472,6 +473,7 @@ class _MessageImageStack extends HookConsumerWidget {
             alignment: mirrored ? Alignment.centerRight : Alignment.centerLeft,
             child: Semantics(
               key: const ValueKey('message-media-stack-semantics'),
+              container: true,
               button: true,
               label: items[index].semanticLabel,
               hint: hasVideos ? 'Open media gallery' : 'Open photo gallery',

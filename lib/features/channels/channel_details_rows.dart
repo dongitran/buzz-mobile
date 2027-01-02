@@ -161,11 +161,11 @@ class _ChannelMemberPreviewRow extends StatelessWidget {
         ? displayName!.trim()
         : member.labelFor(currentPubkey);
     final label = isSelf ? name : contextualLabel ?? name;
-    // Self/named initials come from the visible label; unnamed members stay
-    // keyed to the hex public key so the compact-npub label doesn't render
-    // `N` for everyone.
-    final initial = isSelf || hasName
-        ? name[0].toUpperCase()
+    // Named members initial from their name, the viewer too rather than from
+    // "You"; unnamed members stay keyed to the hex public key so the
+    // compact-npub label doesn't render `N` for everyone.
+    final initial = hasName
+        ? displayName!.trim()[0].toUpperCase()
         : (member.pubkey.isNotEmpty ? member.pubkey[0].toUpperCase() : '?');
     final roleLabel = isArchived
         ? 'Archived \u00b7 ${_channelMemberRoleLabel(member.role)}'
@@ -191,7 +191,8 @@ class _ChannelMemberPreviewRow extends StatelessWidget {
             TextSpan(text: ' · $roleLabel', style: roleStyle),
           ],
         ),
-        maxLines: 1,
+        // The role wraps rather than being cut at large text.
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
       trailing: const _ChannelDetailsChevron(),

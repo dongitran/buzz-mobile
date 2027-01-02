@@ -48,10 +48,11 @@ extension AppThemeExtension on BuildContext {
       ? BorderSide(color: colors.inverseSurface.withValues(alpha: .03))
       : BorderSide.none;
 
-  /// Design-system text-tertiary (neutral-9), for quiet author labels.
+  /// Design-system text-tertiary, for quiet author labels. Darker than
+  /// neutral-9 on light surfaces, where that falls short of 4.5:1.
   Color get tertiaryTextColor => theme.brightness == Brightness.dark
       ? const Color(0xFFA6A6A6)
-      : const Color(0xFF8D8D8D);
+      : const Color(0xFF6E6E6E);
   TextTheme get textTheme => theme.textTheme;
 
   AppColors get appColors {

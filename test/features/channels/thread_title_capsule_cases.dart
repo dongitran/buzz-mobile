@@ -2,7 +2,7 @@ part of 'channel_detail_page_test.dart';
 
 void threadTitleCapsuleTests() {
   testWidgets(
-    'Fold cover and tall phones both keep the title beside its portraits',
+    'Fold cover and tall phones both keep the title beside its mark',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(400, 640);
@@ -25,9 +25,10 @@ void threadTitleCapsuleTests() {
         ),
       );
       await tester.pumpAndSettle();
+      final mark = find.byKey(const ValueKey('channel-header-mark'));
       void expectInline(String key) {
         final title = tester.getRect(find.byKey(ValueKey(key)));
-        final avatar = tester.getRect(find.byType(DmHeaderPortrait).first);
+        final avatar = tester.getRect(mark.hitTestable());
         expect(avatar.right, lessThan(title.left));
         expect(avatar.top, lessThan(title.center.dy));
         expect(avatar.bottom, greaterThan(title.center.dy));
@@ -44,7 +45,7 @@ void threadTitleCapsuleTests() {
       }
 
       await checkCover('thread-app-bar-title');
-      await tester.tap(find.byType(DmHeaderPortrait).first);
+      await tester.tap(mark);
       await tester.pumpAndSettle();
       await checkCover('channel-header-name');
       await tester.tap(find.byTooltip('Back'));
@@ -389,7 +390,10 @@ void threadTitleCapsuleTests() {
     channels.setChannels([channel]);
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: button, matching: find.byType(DmHeaderPortrait)),
+      find.descendant(
+        of: button,
+        matching: find.byKey(const ValueKey('channel-header-mark')),
+      ),
       findsOneWidget,
     );
     expect(tester.getSize(button).width, lessThan(240));

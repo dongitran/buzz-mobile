@@ -158,3 +158,19 @@ class _ThreadHeadScrollInput extends HookWidget {
     );
   }
 }
+
+/// The list's pointer gate, read after the head painted over it: sort keys on
+/// both keep a screen reader from the replies until the head is done.
+class _ReadAfterHead extends StatelessWidget {
+  const _ReadAfterHead({required this.ignoring, required this.child});
+
+  final bool ignoring;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    sortKey: const OrdinalSortKey(0),
+    child: IgnorePointer(ignoring: ignoring, child: child),
+  );
+}

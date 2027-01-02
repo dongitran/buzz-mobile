@@ -36,6 +36,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
 import 'package:image_picker/image_picker.dart';
 import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:buzz/shared/widgets/composer_geometry.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:buzz/features/channels/channel.dart';
 import 'package:buzz/features/channels/deep_link_dispatcher.dart';
@@ -952,7 +953,14 @@ void main() {
                   )
                   .decoration
               as BoxDecoration;
-      expect(compactWidth, closeTo(expandedWidth - 4 * Grid.twelve, 0.5));
+      // At rest the composer sits on the page gutter, as messages do.
+      expect(
+        compactWidth,
+        closeTo(
+          expandedWidth - 2 * (Grid.gutter - composerHorizontalGutter),
+          0.5,
+        ),
+      );
       final expandedPosition = tester.widget<Transform>(
         find.byKey(const ValueKey('composer-position-transition')),
       );
@@ -5360,7 +5368,10 @@ void main() {
         tester
             .getSize(find.byKey(const ValueKey('attachment-surface-popover')))
             .width,
-        closeTo(compactComposerWidth + 4 * Grid.twelve, 0.5),
+        closeTo(
+          compactComposerWidth + 2 * (Grid.gutter - composerHorizontalGutter),
+          0.5,
+        ),
       );
 
       await tester.tap(find.byKey(const ValueKey('recent-photo-two')));
@@ -5626,7 +5637,10 @@ void main() {
           tester
               .getSize(find.byKey(const ValueKey('attachment-surface-popover')))
               .width,
-          closeTo(compactComposerWidth + 4 * Grid.twelve, 0.5),
+          closeTo(
+            compactComposerWidth + 2 * (Grid.gutter - composerHorizontalGutter),
+            0.5,
+          ),
         );
       } finally {
         debugDefaultTargetPlatformOverride = previousPlatform;

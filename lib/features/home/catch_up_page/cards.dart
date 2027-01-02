@@ -1004,7 +1004,8 @@ class _ChannelRecap extends StatelessWidget {
                       : Grid.twelve,
                 ),
               if (title != null)
-                Expanded(
+                _CardTitleColumn(
+                  below: enlarged ? time : null,
                   child: Semantics(
                     headingLevel: 3,
                     container: true,
@@ -1050,7 +1051,6 @@ class _ChannelRecap extends StatelessWidget {
               ],
             ],
           ),
-          if (title != null && enlarged) time,
           const SizedBox(height: Grid.twelve),
         ],
         if (openEarlier != null)

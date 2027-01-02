@@ -61,63 +61,60 @@ class _ConversationAppBarTitle extends StatelessWidget {
           avatars.first.imageUrl,
           avatars.first.avatarIsAgent,
         );
+    // A chat is known by its people, a room by its mark, also before its
+    // roster arrives.
     final compactCapsule =
         defaultTargetPlatform == TargetPlatform.android &&
-        avatars.isNotEmpty &&
+        (avatars.isNotEmpty || !isChat) &&
         !stacked;
     if (compactCapsule) {
       return Semantics(
         button: true,
         child: Align(
           alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: conversationTitleMaxWidth(
-                MediaQuery.sizeOf(context).width,
-              ),
-            ),
-            child: NavigationButtonSurface(
-              capsule: true,
-              child: Tooltip(
-                message: 'Open conversation details',
-                child: InkWell(
-                  key: ValueKey('$prefix-header-settings-trigger'),
-                  onTap: onTap,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-                      child: Row(
-                        key: ValueKey('$prefix-header-text-stack'),
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
+          child: NavigationButtonSurface(
+            capsule: true,
+            child: Tooltip(
+              message: 'Open conversation details',
+              child: InkWell(
+                key: ValueKey('$prefix-header-settings-trigger'),
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+                    child: Row(
+                      key: ValueKey('$prefix-header-text-stack'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isChat)
                           conversationHeaderPortrait(
                             avatars,
                             portraitKey: const ValueKey('dm-header-avatar'),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              label,
-                              semanticsLabel:
-                                  !channel.isDm &&
-                                      channel.visibility == 'private'
-                                  ? '$label, Private channel'
-                                  : null,
-                              key: ValueKey('$prefix-header-name'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                          )
+                        else
+                          conversationHeaderRoomMark(channel),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            label,
+                            semanticsLabel:
+                                !channel.isDm && channel.visibility == 'private'
+                                ? '$label, Private channel'
+                                : null,
+                            key: ValueKey('$prefix-header-name'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          if (channel.isEphemeral) ...[
-                            const SizedBox(width: Grid.quarter),
-                            _HeaderEphemeralBadge(channel: channel),
-                          ],
+                        ),
+                        if (channel.isEphemeral) ...[
+                          const SizedBox(width: Grid.quarter),
+                          _HeaderEphemeralBadge(channel: channel),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -195,7 +192,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
                               color: switch (presence) {
                                 'online' => context.appColors.success,
                                 'away' => context.appColors.warning,
-                                _ => context.colors.outline,
+                                _ => context.buzz.statusOffline,
                               },
                             ),
                           ),

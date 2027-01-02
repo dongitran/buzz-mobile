@@ -1079,7 +1079,7 @@ void main() {
       );
       expect(
         tester.getTopLeft(avatar) - cardBounds.topLeft,
-        const Offset(16, 16),
+        const Offset(12, 12),
       );
       expect(
         tester.getTopLeft(heading).dx,
@@ -1405,6 +1405,8 @@ void main() {
         .flagsCollection
         .isHidden;
 
+    // Each card's own tap has a name.
+    expect(find.bySemanticsLabel('Open conversation'), findsWidgets);
     expect(docsHidden(), isTrue);
     final more = find.text('See more');
     expect(more, findsOneWidget);
@@ -1997,7 +1999,7 @@ void main() {
       );
       expect(
         first,
-        308,
+        300,
       ); // Compact single-line mention header and even padding.
       await tester.pumpAndSettle();
       expect(tester.getSize(card).height, first);
@@ -3989,8 +3991,8 @@ void main() {
     );
     final bounds = tester.getRect(card);
     final feed = tester.getRect(find.byType(CustomScrollView).first);
-    expect(bounds.left, feed.left + 4);
-    expect(bounds.right, feed.right - 4);
+    expect(bounds.left, feed.left + 8);
+    expect(bounds.right, feed.right - 8);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('rotating the open Duo keeps Home scrolled', (tester) async {
@@ -4046,7 +4048,7 @@ void main() {
     expect(card, findsOneWidget);
     expect(
       tester.getSize(card).width,
-      tester.getSize(find.byType(CustomScrollView).first).width - 8,
+      tester.getSize(find.byType(CustomScrollView).first).width - 16,
     );
     expect(
       find.descendant(of: card, matching: find.text('Reply')),

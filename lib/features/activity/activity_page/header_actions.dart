@@ -275,22 +275,22 @@ Future<void> showActivityFilters(
           label: title,
           children: [
             for (final entry in options.entries)
-              Semantics(
+              ListTile(
+                key: ValueKey('activity-choice-${entry.value}'),
+                iconColor: sheet.colors.onSurface,
+                // Said as selected; the check mark shows it.
                 selected: choice == entry.key,
-                child: ListTile(
-                  key: ValueKey('activity-choice-${entry.value}'),
-                  iconColor: sheet.colors.onSurface,
-                  leading: switch (entry.value) {
-                    'Threads' => _threadSpool(sheet, 24),
-                    'Agents' => const AgentNavigationIcon(),
-                    _ => Icon(icons[entry.value]!.$2),
-                  },
-                  title: Text(entry.value),
-                  trailing: choice == entry.key
-                      ? const Icon(BuzzIcons.check)
-                      : null,
-                  onTap: () => select(entry.key),
-                ),
+                selectedColor: sheet.colors.onSurface,
+                leading: switch (entry.value) {
+                  'Threads' => _threadSpool(sheet, 24),
+                  'Agents' => const AgentNavigationIcon(),
+                  _ => Icon(icons[entry.value]!.$2),
+                },
+                title: Text(entry.value),
+                trailing: choice == entry.key
+                    ? const Icon(BuzzIcons.check)
+                    : null,
+                onTap: () => select(entry.key),
               ),
           ],
         );

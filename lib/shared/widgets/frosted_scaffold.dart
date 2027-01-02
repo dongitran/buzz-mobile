@@ -455,6 +455,7 @@ class FrostedScaffold extends HookWidget {
               ),
               child: ConversationHeaderSurface(
                 buttonColor: theme.colorScheme.surface,
+                darkButtonColor: context.buzz.borderStandard,
                 child: appBar,
               ),
             );
